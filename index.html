@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GWM Merchandise POS — Motor Expo (v4.4)</title>
+    <title>GWM Merchandise POS — Motor Expo (v4.5)</title>
 
     <!-- Google Fonts: Prompt & Sarabun -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,7 +65,7 @@
                             <span id="syncStatusText">กำลังซิงก์...</span>
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-500 hidden sm:block">Motor Expo Official Booth • Google Sheets Live (v4.4)</p>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Motor Expo Official Booth • Google Sheets Live (v4.5)</p>
                 </div>
             </div>
 
@@ -95,7 +95,7 @@
                 <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
                 <div>
                     <p class="font-semibold" id="scriptErrorTitle">ตรวจพบปัญหาการเชื่อมต่อ Google Apps Script</p>
-                    <p class="text-rose-700 mt-0.5" id="scriptErrorDesc">กรุณาอัปเดตโค้ด Code.gs v4.4 ในแท็บ "4. เชื่อมต่อ Google Sheets" แล้วกด Run ฟังก์ชัน authorizeDrivePermission 1 ครั้ง จากนั้น Deploy > Manage deployments > Edit > New version > Deploy</p>
+                    <p class="text-rose-700 mt-0.5" id="scriptErrorDesc">กรุณาอัปเดตโค้ด Code.gs v4.5 ในแท็บ "4. เชื่อมต่อ Google Sheets" แล้วกด Run ฟังก์ชัน authorizeDrivePermission 1 ครั้ง จากนั้น Deploy > Manage deployments > Edit > New version > Deploy</p>
                 </div>
             </div>
             <button onclick="openSetupTab()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shrink-0 transition">
@@ -251,25 +251,41 @@
                 </div>
             </div>
 
-            <!-- ---------- ADMIN TAB 2: INVENTORY & PRODUCT MANAGEMENT ---------- -->
+            <!-- ---------- ADMIN TAB 2: INVENTORY & PRODUCT MANAGEMENT (WITH SORTING) ---------- -->
             <div id="adminTabInventory" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                    <div class="p-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="font-semibold text-base text-slate-900">จัดการสินค้า & สต็อก (Inventory)</h2>
-                            <p class="text-xs text-slate-500">ตั้งราคาขาย จัดการหมวดหมู่ อัปโหลดรูป/วางลิงก์ Google Drive และปรับสต็อกได้ครบในที่เดียว</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <input id="adminSearchInput" type="text" oninput="renderAdminInventory()" placeholder="ค้นหา Part Code หรือชื่อสินค้า..." class="w-full sm:w-52 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
-                            <select id="adminCategoryFilter" onchange="renderAdminInventory()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
-                                <option value="ทั้งหมด">ทุกหมวดหมู่</option>
-                            </select>
-                            <button onclick="openCategoryManagerModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium whitespace-nowrap transition active:scale-95">
-                                จัดการหมวดหมู่
-                            </button>
-                            <button onclick="openProductModal(null)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition active:scale-95">
-                                + เพิ่มสินค้าใหม่
-                            </button>
+                    <div class="p-4 border-b border-slate-100 flex flex-col gap-3">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-semibold text-base text-slate-900">จัดการสินค้า & สต็อก (Inventory)</h2>
+                                <p class="text-xs text-slate-500">ตั้งราคาขาย จัดการหมวดหมู่ อัปโหลดรูป ปรับสต็อก และจัดเรียงลำดับการแสดงผลบนหน้าขาย (POS)</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="adminSearchInput" type="text" oninput="renderAdminInventory()" placeholder="ค้นหา Part Code หรือชื่อสินค้า..." class="w-full sm:w-48 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                                <select id="adminCategoryFilter" onchange="renderAdminInventory()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                                    <option value="ทั้งหมด">ทุกหมวดหมู่</option>
+                                </select>
+                                <select id="adminSortSelect" onchange="applyInventorySort()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white" title="จัดเรียงลำดับสินค้า">
+                                    <option value="custom">เรียงตามลำดับที่ตั้งไว้</option>
+                                    <option value="name_asc">ชื่อ A → Z</option>
+                                    <option value="name_desc">ชื่อ Z → A</option>
+                                    <option value="category">หมวดหมู่</option>
+                                    <option value="price_asc">ราคา น้อย → มาก</option>
+                                    <option value="price_desc">ราคา มาก → น้อย</option>
+                                    <option value="stock_asc">สต็อก น้อย → มาก</option>
+                                    <option value="stock_desc">สต็อก มาก → น้อย</option>
+                                </select>
+                                <button id="btnSaveProductOrder" onclick="saveProductOrderToCloud()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap shadow-xs transition active:scale-95">
+                                    <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                                    บันทึกลำดับไปหน้าขาย
+                                </button>
+                                <button onclick="openCategoryManagerModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium whitespace-nowrap transition active:scale-95">
+                                    จัดการหมวดหมู่
+                                </button>
+                                <button onclick="openProductModal(null)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition active:scale-95">
+                                    + เพิ่มสินค้าใหม่
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -277,6 +293,7 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3 px-3 text-center w-24">ลำดับ</th>
                                     <th class="py-3 px-4 w-16">รูปภาพ</th>
                                     <th class="py-3 px-4">ชื่อสินค้า & PART CODE</th>
                                     <th class="py-3 px-4">หมวดหมู่</th>
@@ -395,7 +412,7 @@
                     </div>
                 </div>
 
-                <!-- FEATURE 1: ตั้งค่ารูป QR Code รับโอนเงิน (Google Drive Link) -->
+                <!-- ตั้งค่ารูป QR Code รับโอนเงิน (Google Drive Link) -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                     <div>
                         <h2 class="font-semibold text-base text-slate-900">ตั้งค่ารูป QR Code รับโอนเงิน (Google Drive Link)</h2>
@@ -423,7 +440,7 @@
                     </div>
                 </div>
 
-                <!-- FEATURE 2: ตั้งค่าลิงก์รูปโลโก้ GWM สีขาวบน Google Drive (ไม่บังคับ) -->
+                <!-- ตั้งค่าลิงก์รูปโลโก้ GWM สีขาวบน Google Drive (ไม่บังคับ) -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                     <div>
                         <h2 class="font-semibold text-base text-slate-900">ลิงก์รูปโลโก้ GWM สีขาวบน Google Drive (ไม่บังคับ)</h2>
@@ -451,24 +468,25 @@
                     </div>
                 </div>
 
+                <!-- Code.gs v4.5 -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-semibold text-base text-slate-900">โค้ด Google Apps Script (Code.gs v4.4)</h3>
-                            <p class="text-xs text-slate-500">รองรับ Header-Aware Mapping, ฟังก์ชัน authorizeDrivePermission แก้ปัญหาสิทธิ์ Drive, โลโก้ GWM 2025 สีขาว (SVG/Drive PNG), และออกบิล PDF แยกตามวันที่</p>
+                            <h3 class="font-semibold text-base text-slate-900">โค้ด Google Apps Script (Code.gs v4.5)</h3>
+                            <p class="text-xs text-slate-500">แก้บั๊ก PDF เป็นตัวเลข 100%, ฟังก์ชัน authorizeDrivePermission ขอสิทธิ์ทั้งอ่าน+เขียน Drive, รองรับ SortOrder จัดเรียงสินค้าหน้าขาย, และออกบิล PDF แยกตามวันที่</p>
                         </div>
                         <button onclick="copyGasCode()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shrink-0 transition active:scale-95">
                             <i data-lucide="copy" class="w-4 h-4"></i>
-                            คัดลอกโค้ด Code.gs v4.4
+                            คัดลอกโค้ด Code.gs v4.5
                         </button>
                     </div>
 
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-amber-950 space-y-1.5">
-                        <p class="font-semibold text-amber-900">วิธีอัปเดตโค้ด &amp; อนุญาตสิทธิ์ Google Drive (ทำครั้งเดียวเพื่อให้สร้าง PDF ได้):</p>
+                        <p class="font-semibold text-amber-900">วิธีอัปเดตโค้ด &amp; อนุญาตสิทธิ์ Google Drive (ทำครั้งเดียวเพื่อให้สร้าง PDF ได้สมบูรณ์):</p>
                         <ol class="list-decimal list-inside space-y-1">
                             <li>เปิดไฟล์ Google Sheets → เมนู <strong>Extensions &gt; Apps Script</strong></li>
-                            <li>กดปุ่ม <strong>คัดลอกโค้ด Code.gs v4.4</strong> ด้านบน → วางทับโค้ดเก่าทั้งหมดแล้วกด <strong>Save (Ctrl+S)</strong></li>
-                            <li><strong class="text-rose-700">สำคัญมาก (แก้ Error สร้าง PDF ไม่ได้):</strong> ด้านบนตัวแก้ไขโค้ด เลือกฟังก์ชัน <code class="px-1.5 py-0.5 rounded bg-white border border-amber-300 font-mono text-xs">authorizeDrivePermission</code> แล้วกดปุ่ม <strong>Run (▶)</strong> 1 ครั้ง → กด <strong>Review permissions &gt; เลือกบัญชี &gt; Advanced &gt; Go to ... (unsafe) &gt; Allow</strong></li>
+                            <li>กดปุ่ม <strong>คัดลอกโค้ด Code.gs v4.5</strong> ด้านบน → วางทับโค้ดเก่าทั้งหมดแล้วกด <strong>Save (Ctrl+S)</strong></li>
+                            <li><strong class="text-rose-700">สำคัญมาก:</strong> ด้านบนตัวแก้ไขโค้ด เลือกฟังก์ชัน <code class="px-1.5 py-0.5 rounded bg-white border border-amber-300 font-mono text-xs">authorizeDrivePermission</code> แล้วกดปุ่ม <strong>Run (▶)</strong> 1 ครั้ง → กด <strong>Review permissions &gt; เลือกบัญชี &gt; Advanced &gt; Go to ... (unsafe) &gt; Allow</strong></li>
                             <li>กดปุ่ม <strong>Deploy &gt; Manage deployments</strong> → คลิกไอคอน <strong>ดินสอ (Edit)</strong> → ช่อง Version เลือก <strong>New version</strong> → กด <strong>Deploy</strong></li>
                             <li>กลับมาที่หน้าเว็บ POS แล้วกด <strong>รีเฟรช</strong> ได้เลยครับ</li>
                         </ol>
@@ -549,7 +567,7 @@
                     </div>
                 </div>
 
-                <!-- FEATURE 1: Transfer QR Code Display -->
+                <!-- Transfer QR Code Display -->
                 <div id="checkoutTransferQrBox" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center space-y-2 animate-fade-in">
                     <div id="checkoutTransferQrContent"></div>
                 </div>
@@ -865,7 +883,7 @@
     <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
     <script>
         // =========================================================================
-        // 1. CONFIGURATION & STATE (Production v4.4 - Preserving v4.2)
+        // 1. CONFIGURATION & STATE (Production v4.5 - Preserving v4.2 Storage)
         // =========================================================================
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw0rq30O2XnbXv2jPu-TfnIA0keS8hp1RGKKbh-XScE0f5kBPNDp_CEvmM1EVG26LXT/exec";
         const STORAGE_PREFIX = "gwm_pos_v42_";
@@ -897,20 +915,19 @@
 
         let html5QrScanner = null;
 
-        // Faithful GWM 2025 Horizontal White Logo SVG (Double-ring oval + Twin-peak beacon + Wide geometric GWM)
+        // Faithful GWM 2025 Horizontal White Logo SVG
         const GWM_2025_WHITE_LOGO_SVG = `<svg width="176" height="36" viewBox="0 0 360 74" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;"><ellipse cx="52" cy="37" rx="46" ry="31" fill="none" stroke="#FFFFFF" stroke-width="3.2"/><ellipse cx="52" cy="37" rx="39" ry="24.5" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><path d="M18 44 C22 54 34 57 45 55 C48 54.4 50 51 50 47 L50 18 L34 27 L34 40 C34 45 29 48 23 47 C20 46.5 18.8 45.2 18 44 Z" fill="#FFFFFF"/><path d="M86 44 C82 54 70 57 59 55 C56 54.4 54 51 54 47 L54 18 L70 27 L70 40 C70 45 75 48 81 47 C84 46.5 85.2 45.2 86 44 Z" fill="#FFFFFF"/><path d="M124 19 C116 19 112 24 112 31 L112 43 C112 50 116 55 124 55 L176 55 C179 55 181 53 181 50 L181 35 C181 32 179 30 176 30 L147 30 L147 39 L170 39 L170 46 L127 46 C124 46 123 44 123 41 L123 33 C123 30 124 28 127 28 L180 28 L180 19 Z" fill="#FFFFFF"/><path d="M190 19 L203 19 L213 42 L224 19 L235 19 L246 42 L256 19 L269 19 L252 55 L240 55 L229.5 33 L219 55 L207 55 Z" fill="#FFFFFF"/><path d="M279 19 L294 19 L314 42 L334 19 L349 19 L349 55 L338 55 L338 30 L318 53 L310 53 L290 30 L290 55 L279 55 Z" fill="#FFFFFF"/></svg>`;
 
         // =========================================================================
-        // 2. EMBEDDED GOOGLE APPS SCRIPT (Code.gs v4.4)
+        // 2. EMBEDDED GOOGLE APPS SCRIPT (Code.gs v4.5 - Fixed PDF Blob & SortOrder)
         // =========================================================================
-        const GAS_CODE_V44 = [
+        const GAS_CODE_V45 = [
             "/**",
-            " * GWM Merchandise POS — Motor Expo (Google Apps Script v4.4)",
-            " * - กด Run ฟังก์ชัน authorizeDrivePermission() ด้านล่าง 1 ครั้งก่อน Deploy เพื่ออนุญาตสิทธิ์ Google Drive",
-            " * - Header-Based Mapping (ป้องกันคอลัมน์สลับ/เลื่อน 100%)",
-            " * - Settings Sheet สำหรับเก็บลิงก์รูป QR โอนเงิน (paymentQrUrl) และลิงก์โลโก้บิล (receiptLogoUrl)",
-            " * - สร้างบิลเงินสดดิจิทัล PDF (GWM 2025 Official Red Theme) ลง Google Drive แยกโฟลเดอร์ตามวันที่",
-            " * - รองรับ generateReceiptPdf สำหรับสร้างบิลย้อนหลัง, voidSale คืนสต็อก, และจัดการหมวดหมู่",
+            " * GWM Merchandise POS — Motor Expo (Google Apps Script v4.5)",
+            " * - กด Run ฟังก์ชัน authorizeDrivePermission() 1 ครั้งเพื่อขอสิทธิ์ Read+Write Google Drive เต็มรูปแบบ",
+            " * - แก้บั๊ก PDF เป็นตัวเลข (37,80,68,70...) โดยส่ง Blob ตรงๆ เข้า createFile(pdfBlob)",
+            " * - รองรับ SortOrder สำหรับจัดเรียงลำดับสินค้าหน้าขาย (saveProductOrder)",
+            " * - Header-Based Mapping + LockService ป้องกันข้อมูลชนกัน",
             " */",
             "",
             "const SHEET_PRODUCTS = \"Products\";",
@@ -921,7 +938,7 @@
             "const RECEIPT_ROOT_FOLDER = \"GWM_MotorExpo_Receipts\";",
             "",
             "const DEFAULT_HEADERS = {",
-            "  [SHEET_PRODUCTS]: [\"PartCode\", \"NameEN\", \"NameTH\", \"Category\", \"Price\", \"Stock\", \"ImageUrl\"],",
+            "  [SHEET_PRODUCTS]: [\"PartCode\", \"NameEN\", \"NameTH\", \"Category\", \"Price\", \"Stock\", \"ImageUrl\", \"SortOrder\"],",
             "  [SHEET_INBOUND]: [\"Timestamp\", \"DocRef\", \"PartCode\", \"NameEN\", \"Qty\"],",
             "  [SHEET_SALES]: [\"Timestamp\", \"BillId\", \"ItemsJSON\", \"ItemsSummary\", \"TotalQty\", \"TotalAmount\", \"PaymentMethod\", \"Status\", \"VoidedAt\", \"VoidReason\", \"Note\", \"PdfUrl\"],",
             "  [SHEET_CATEGORIES]: [\"CategoryName\"],",
@@ -930,13 +947,15 @@
             "",
             "/**",
             " * [สำคัญ] เลือกฟังก์ชันนี้แล้วกด Run (▶) 1 ครั้งใน Apps Script Editor",
-            " * เพื่อขอสิทธิ์เข้าถึง Google Drive, Google Sheets และ UrlFetch สำหรับสร้างไฟล์ PDF",
+            " * เพื่อขอสิทธิ์ Read + Write Google Drive, Google Sheets และ UrlFetch",
             " */",
             "function authorizeDrivePermission() {",
             "  const rootName = DriveApp.getRootFolder().getName();",
+            "  const testFolder = DriveApp.createFolder(\"_GWM_AUTH_TEST_\");",
+            "  testFolder.setTrashed(true);",
             "  const sheetName = SpreadsheetApp.getActiveSpreadsheet().getName();",
             "  const reqInfo = UrlFetchApp.getRequest(\"https://www.google.com\");",
-            "  Logger.log(\"Authorized OK | Drive Root: \" + rootName + \" | Sheet: \" + sheetName + \" | Fetch: \" + reqInfo.url);",
+            "  Logger.log(\"Authorized OK (Read+Write) | Drive Root: \" + rootName + \" | Sheet: \" + sheetName + \" | Fetch: \" + reqInfo.url);",
             "  return \"Authorized OK: \" + rootName;",
             "}",
             "",
@@ -945,11 +964,11 @@
             "    ensureAllSheets();",
             "    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : \"getAll\";",
             "    if (action === \"ping\") {",
-            "      return jsonResponse({ status: \"ok\", version: \"4.4\", timestamp: new Date().toISOString() });",
+            "      return jsonResponse({ status: \"ok\", version: \"4.5\", timestamp: new Date().toISOString() });",
             "    }",
             "    return jsonResponse({",
             "      status: \"ok\",",
-            "      version: \"4.4\",",
+            "      version: \"4.5\",",
             "      products: readProducts(),",
             "      sales: readSales(),",
             "      inbound: readInbound(),",
@@ -979,6 +998,7 @@
             "    if (action === \"updateProductNamesOnly\") return jsonResponse(handleUpdateProductNamesOnly(payload));",
             "    if (action === \"saveProduct\") return jsonResponse(handleSaveProduct(payload));",
             "    if (action === \"adjustStock\") return jsonResponse(handleAdjustStock(payload));",
+            "    if (action === \"saveProductOrder\") return jsonResponse(handleSaveProductOrder(payload));",
             "    if (action === \"saveCategories\") return jsonResponse(handleSaveCategories(payload));",
             "    if (action === \"renameCategory\") return jsonResponse(handleRenameCategory(payload));",
             "    if (action === \"deleteCategory\") return jsonResponse(handleDeleteCategory(payload));",
@@ -1133,7 +1153,7 @@
             "  return \"<svg width='176' height='36' viewBox='0 0 360 74' xmlns='http://www.w3.org/2000/svg'><ellipse cx='52' cy='37' rx='46' ry='31' fill='none' stroke='#FFFFFF' stroke-width='3.2'/><ellipse cx='52' cy='37' rx='39' ry='24.5' fill='none' stroke='#FFFFFF' stroke-width='2.4'/><path d='M18 44 C22 54 34 57 45 55 C48 54.4 50 51 50 47 L50 18 L34 27 L34 40 C34 45 29 48 23 47 C20 46.5 18.8 45.2 18 44 Z' fill='#FFFFFF'/><path d='M86 44 C82 54 70 57 59 55 C56 54.4 54 51 54 47 L54 18 L70 27 L70 40 C70 45 75 48 81 47 C84 46.5 85.2 45.2 86 44 Z' fill='#FFFFFF'/><path d='M124 19 C116 19 112 24 112 31 L112 43 C112 50 116 55 124 55 L176 55 C179 55 181 53 181 50 L181 35 C181 32 179 30 176 30 L147 30 L147 39 L170 39 L170 46 L127 46 C124 46 123 44 123 41 L123 33 C123 30 124 28 127 28 L180 28 L180 19 Z' fill='#FFFFFF'/><path d='M190 19 L203 19 L213 42 L224 19 L235 19 L246 42 L256 19 L269 19 L252 55 L240 55 L229.5 33 L219 55 L207 55 Z' fill='#FFFFFF'/><path d='M279 19 L294 19 L314 42 L334 19 L349 19 L349 55 L338 55 L338 30 L318 53 L310 53 L290 30 L290 55 L279 55 Z' fill='#FFFFFF'/></svg>\";",
             "}",
             "",
-            "function buildReceiptHtmlSrv(billObj, qrLink) {",
+            "function buildReceiptHtmlSrv(billObj) {",
             "  const dt = billObj.timestamp ? new Date(billObj.timestamp) : new Date();",
             "  const dateStr = Utilities.formatDate(dt, \"GMT+7\", \"dd/MM/yyyy HH:mm\");",
             "  const items = Array.isArray(billObj.items) ? billObj.items : [];",
@@ -1142,7 +1162,7 @@
             "  const compact = items.length >= 10;",
             "  const rowFont = compact ? \"10.5px\" : \"12px\";",
             "  const rowPad = compact ? \"3px 5px\" : \"4px 7px\";",
-            "  const qrData = qrLink || (\"GWM-RECEIPT:\" + billObj.billId);",
+            "  const qrData = \"GWM-RECEIPT:\" + billObj.billId;",
             "  const qrUrl = \"https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=990000&data=\" + encodeURIComponent(qrData);",
             "  const logoHtml = getReceiptLogoHtmlSrv();",
             "",
@@ -1207,19 +1227,23 @@
             "  const dt = billObj.timestamp ? new Date(billObj.timestamp) : new Date();",
             "  const dateFolder = Utilities.formatDate(dt, \"GMT+7\", \"yyyy-MM-dd\");",
             "  const root = getOrCreateDriveFolder(null, RECEIPT_ROOT_FOLDER);",
-            "  const sub = getOrCreateDriveFolder(root, dateFolder);",
+            "  const dayFolder = getOrCreateDriveFolder(root, dateFolder);",
             "  const billId = String(billObj.billId || (\"GWM-\" + Date.now()));",
-            "  const html1 = buildReceiptHtmlSrv(billObj, \"\");",
-            "  const pdfBlob = Utilities.newBlob(html1, \"text/html\", billId + \".html\").getAs(\"application/pdf\").setName(billId + \".pdf\");",
-            "  const file = sub.createFile(pdfBlob);",
-            "  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);",
-            "  const url = file.getUrl();",
-            "  try {",
-            "    const html2 = buildReceiptHtmlSrv(billObj, url);",
-            "    const pdfBlob2 = Utilities.newBlob(html2, \"text/html\", billId + \".html\").getAs(\"application/pdf\").setName(billId + \".pdf\");",
-            "    file.setContent(pdfBlob2.getBytes());",
-            "  } catch (e2) {}",
-            "  return url;",
+            "  const fileName = billId + \".pdf\";",
+            "",
+            "  // ลบไฟล์เดิมถ้ามีชื่อซ้ำ",
+            "  const existing = dayFolder.getFilesByName(fileName);",
+            "  while (existing.hasNext()) {",
+            "    existing.next().setTrashed(true);",
+            "  }",
+            "",
+            "  // แปลง HTML เป็น PDF Blob แล้วบันทึกตรงๆ (ส่งพารามิเตอร์ 1 ตัวเป็น Blob เท่านั้น ห้ามใช้ setContent(bytes))",
+            "  const htmlContent = buildReceiptHtmlSrv(billObj);",
+            "  const htmlBlob = Utilities.newBlob(htmlContent, \"text/html\", billId + \".html\");",
+            "  const pdfBlob = htmlBlob.getAs(MimeType.PDF).setName(fileName);",
+            "  const pdfFile = dayFolder.createFile(pdfBlob);",
+            "  pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);",
+            "  return \"https://drive.google.com/file/d/\" + pdfFile.getId() + \"/view\";",
             "}",
             "",
             "// ==================== READ FUNCTIONS ====================",
@@ -1247,6 +1271,8 @@
             "    const row = data[r];",
             "    const partCode = String(getCellByAliases(row, info.map, [\"PartCode\", \"Part_Code\", \"SKU\", \"Code\"], \"\")).trim();",
             "    if (!partCode) continue;",
+            "    const rawOrder = getCellByAliases(row, info.map, [\"SortOrder\", \"Order\", \"Seq\"], \"\");",
+            "    const sortOrder = (rawOrder !== \"\" && !isNaN(Number(rawOrder))) ? Number(rawOrder) : (r * 10);",
             "    out.push({",
             "      partCode: partCode,",
             "      nameEN: String(getCellByAliases(row, info.map, [\"NameEN\", \"EnglishName\", \"Name\"], partCode)).trim(),",
@@ -1254,9 +1280,11 @@
             "      category: String(getCellByAliases(row, info.map, [\"Category\", \"Group\"], \"ทั่วไป\")).trim() || \"ทั่วไป\",",
             "      price: Number(getCellByAliases(row, info.map, [\"Price\", \"SalePrice\", \"UnitPrice\"], 0)) || 0,",
             "      stock: Number(getCellByAliases(row, info.map, [\"Stock\", \"Qty\", \"Quantity\", \"Balance\"], 0)) || 0,",
-            "      imageUrl: String(getCellByAliases(row, info.map, [\"ImageUrl\", \"Image\", \"Photo\"], \"\")).trim()",
+            "      imageUrl: String(getCellByAliases(row, info.map, [\"ImageUrl\", \"Image\", \"Photo\"], \"\")).trim(),",
+            "      sortOrder: sortOrder",
             "    });",
             "  }",
+            "  out.sort(function(a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });",
             "  return out;",
             "}",
             "",
@@ -1344,6 +1372,25 @@
             "    else sh.appendRow([key, val]);",
             "  });",
             "  return { status: \"ok\", settings: readSettings() };",
+            "}",
+            "",
+            "function handleSaveProductOrder(payload) {",
+            "  const partCodes = Array.isArray(payload.partCodes) ? payload.partCodes : [];",
+            "  if (!partCodes.length) return { status: \"error\", message: \"Empty order list\" };",
+            "  const prodSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);",
+            "  const info = ensureColumns(prodSheet, [{ key: \"sortOrder\", name: \"SortOrder\", aliases: [\"SortOrder\", \"Order\", \"Seq\"] }]);",
+            "  const data = prodSheet.getDataRange().getValues();",
+            "  const colPart = findColIdx(info.map, [\"PartCode\", \"Part_Code\", \"SKU\"]);",
+            "  const colSort = findColIdx(info.map, [\"SortOrder\", \"Order\", \"Seq\"]);",
+            "  const orderMap = {};",
+            "  partCodes.forEach(function(code, idx) { orderMap[String(code).trim()] = idx + 1; });",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    const code = String(data[r][colPart] || \"\").trim();",
+            "    if (orderMap[code] !== undefined) {",
+            "      prodSheet.getRange(r + 1, colSort + 1).setValue(orderMap[code]);",
+            "    }",
+            "  }",
+            "  return { status: \"ok\", products: readProducts() };",
             "}",
             "",
             "function handleRecordSale(payload) {",
@@ -1538,7 +1585,8 @@
             "    { key: \"category\", name: \"Category\", aliases: [\"Category\"] },",
             "    { key: \"price\", name: \"Price\", aliases: [\"Price\"] },",
             "    { key: \"stock\", name: \"Stock\", aliases: [\"Stock\"] },",
-            "    { key: \"imageUrl\", name: \"ImageUrl\", aliases: [\"ImageUrl\"] }",
+            "    { key: \"imageUrl\", name: \"ImageUrl\", aliases: [\"ImageUrl\"] },",
+            "    { key: \"sortOrder\", name: \"SortOrder\", aliases: [\"SortOrder\", \"Order\", \"Seq\"] }",
             "  ];",
             "  const prodInfo = ensureColumns(prodSheet, prodSpecs);",
             "  const prodData = prodSheet.getDataRange().getValues();",
@@ -1563,8 +1611,8 @@
             "      prodSheet.getRange(foundRow + 1, colStock + 1).setValue(newStock);",
             "      if (nameEN && nameEN !== code) prodSheet.getRange(foundRow + 1, colNameEN + 1).setValue(nameEN);",
             "    } else {",
-            "      appendMappedRow(prodSheet, prodSpecs, { partCode: code, nameEN: nameEN, nameTH: \"\", category: \"ทั่วไป\", price: 0, stock: qty, imageUrl: \"\" });",
-            "      prodData.push([code, nameEN, \"\", \"ทั่วไป\", 0, qty, \"\"]);",
+            "      appendMappedRow(prodSheet, prodSpecs, { partCode: code, nameEN: nameEN, nameTH: \"\", category: \"ทั่วไป\", price: 0, stock: qty, imageUrl: \"\", sortOrder: prodData.length + 1 });",
+            "      prodData.push([code, nameEN, \"\", \"ทั่วไป\", 0, qty, \"\", prodData.length + 1]);",
             "    }",
             "  });",
             "  return { status: \"ok\", products: readProducts(), inbound: readInbound() };",
@@ -1605,7 +1653,8 @@
             "    { key: \"category\", name: \"Category\", aliases: [\"Category\"] },",
             "    { key: \"price\", name: \"Price\", aliases: [\"Price\"] },",
             "    { key: \"stock\", name: \"Stock\", aliases: [\"Stock\"] },",
-            "    { key: \"imageUrl\", name: \"ImageUrl\", aliases: [\"ImageUrl\"] }",
+            "    { key: \"imageUrl\", name: \"ImageUrl\", aliases: [\"ImageUrl\"] },",
+            "    { key: \"sortOrder\", name: \"SortOrder\", aliases: [\"SortOrder\", \"Order\", \"Seq\"] }",
             "  ];",
             "  const info = ensureColumns(prodSheet, prodSpecs);",
             "  const data = prodSheet.getDataRange().getValues();",
@@ -1617,10 +1666,12 @@
             "  const rowObj = {",
             "    partCode: code, nameEN: String(p.nameEN || code).trim(), nameTH: String(p.nameTH || \"\").trim(),",
             "    category: String(p.category || \"ทั่วไป\").trim() || \"ทั่วไป\", price: Number(p.price) || 0,",
-            "    stock: Number(p.stock) || 0, imageUrl: String(p.imageUrl || \"\").trim()",
+            "    stock: Number(p.stock) || 0, imageUrl: String(p.imageUrl || \"\").trim(),",
+            "    sortOrder: (p.sortOrder !== undefined && p.sortOrder !== \"\") ? Number(p.sortOrder) : (targetRow !== -1 ? targetRow : data.length)",
             "  };",
             "  if (targetRow !== -1) {",
             "    prodSpecs.forEach(function(spec) {",
+            "      if (spec.key === \"sortOrder\" && (p.sortOrder === undefined || p.sortOrder === \"\")) return;",
             "      const idx = findColIdx(info.map, spec.aliases);",
             "      if (idx !== -1) prodSheet.getRange(targetRow + 1, idx + 1).setValue(rowObj[spec.key]);",
             "    });",
@@ -1969,7 +2020,7 @@
                 setSyncStatus("error", "ซิงก์ไม่สำเร็จ");
                 document.getElementById("scriptErrorBanner").classList.remove("hidden");
                 document.getElementById("scriptErrorDesc").textContent =
-                    `รายละเอียด: ${err.message} — กรุณาอัปเดตโค้ด Code.gs v4.4 ในแท็บ 4 แล้วกด Run authorizeDrivePermission และ Deploy > New version`;
+                    `รายละเอียด: ${err.message} — กรุณาอัปเดตโค้ด Code.gs v4.5 ในแท็บ 4 แล้วกด Run authorizeDrivePermission และ Deploy > New version`;
                 if (showSuccessToast) showToast("เชื่อมต่อไม่สำเร็จ: " + err.message, "error");
             } finally {
                 state.isSyncing = false;
@@ -2546,8 +2597,69 @@
         }
 
         // =========================================================================
-        // 8. ADMIN TAB 2: INVENTORY, PRODUCT MODAL & CATEGORY MANAGER
+        // 8. ADMIN TAB 2: INVENTORY, SORTING, PRODUCT MODAL & CATEGORY MANAGER
         // =========================================================================
+        function applyInventorySort() {
+            const mode = document.getElementById("adminSortSelect").value;
+            if (mode === "custom") {
+                state.products.sort((a, b) => (Number(a.sortOrder) || 9999) - (Number(b.sortOrder) || 9999));
+            } else if (mode === "name_asc") {
+                state.products.sort((a, b) => (a.nameEN || "").localeCompare(b.nameEN || "", "th"));
+            } else if (mode === "name_desc") {
+                state.products.sort((a, b) => (b.nameEN || "").localeCompare(a.nameEN || "", "th"));
+            } else if (mode === "category") {
+                state.products.sort((a, b) => (a.category || "").localeCompare(b.category || "", "th") || (a.nameEN || "").localeCompare(b.nameEN || "", "th"));
+            } else if (mode === "price_asc") {
+                state.products.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+            } else if (mode === "price_desc") {
+                state.products.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+            } else if (mode === "stock_asc") {
+                state.products.sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+            } else if (mode === "stock_desc") {
+                state.products.sort((a, b) => (Number(b.stock) || 0) - (Number(a.stock) || 0));
+            }
+            state.products.forEach((p, idx) => { p.sortOrder = idx + 1; });
+            saveCacheToLocal();
+            renderAdminInventory();
+            renderPosProducts();
+            showToast("จัดเรียงลำดับแล้ว (กด 'บันทึกลำดับไปหน้าขาย' เพื่อซิงก์ทุกเครื่อง)", "info");
+        }
+
+        function moveProductOrder(partCode, direction) {
+            const idx = state.products.findIndex(p => p.partCode === partCode);
+            if (idx === -1) return;
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= state.products.length) return;
+
+            const temp = state.products[idx];
+            state.products[idx] = state.products[targetIdx];
+            state.products[targetIdx] = temp;
+            state.products.forEach((p, i) => { p.sortOrder = i + 1; });
+
+            document.getElementById("adminSortSelect").value = "custom";
+            saveCacheToLocal();
+            renderAdminInventory();
+            renderPosProducts();
+        }
+
+        async function saveProductOrderToCloud() {
+            if (!state.products.length) return;
+            const btn = document.getElementById("btnSaveProductOrder");
+            btn.disabled = true;
+            btn.textContent = "กำลังบันทึก...";
+            try {
+                const partCodes = state.products.map(p => p.partCode);
+                await postToCloud({ action: "saveProductOrder", partCodes });
+                showToast("บันทึกลำดับสินค้าไปหน้าขาย (ทุกเครื่อง) เรียบร้อยแล้ว!", "success");
+            } catch (err) {
+                showToast("บันทึกลำดับไม่สำเร็จ: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> บันทึกลำดับไปหน้าขาย`;
+                lucide.createIcons();
+            }
+        }
+
         function renderAdminInventory() {
             const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
             const cat = document.getElementById("adminCategoryFilter").value || "ทั้งหมด";
@@ -2562,14 +2674,24 @@
             });
 
             if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-sm text-slate-400">ยังไม่มีรายการสินค้า</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">ยังไม่มีรายการสินค้า</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = list.map(p => {
+            tbody.innerHTML = list.map((p) => {
+                const globalIdx = state.products.findIndex(x => x.partCode === p.partCode);
+                const isFirst = globalIdx <= 0;
+                const isLast = globalIdx >= state.products.length - 1;
                 const imgSrc = convertDriveUrl(p.imageUrl);
                 return `
                 <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-3 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            <span class="text-xs font-mono text-slate-400 w-5 text-right">${globalIdx + 1}</span>
+                            <button onclick="moveProductOrder('${escapeHtml(p.partCode)}', -1)" ${isFirst ? "disabled" : ""} class="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-bold flex items-center justify-center" title="เลื่อนขึ้น">↑</button>
+                            <button onclick="moveProductOrder('${escapeHtml(p.partCode)}', 1)" ${isLast ? "disabled" : ""} class="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-bold flex items-center justify-center" title="เลื่อนลง">↓</button>
+                        </div>
+                    </td>
                     <td class="py-3 px-4">
                         <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
                             ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" class="w-full h-full object-cover" onerror="this.style.display='none'">` : `<i data-lucide="image" class="w-4 h-4 text-slate-300"></i>`}
@@ -3096,7 +3218,7 @@
         function exportWorkbookExcel() {
             const wb = XLSX.utils.book_new();
 
-            // 1. Sales Sheet (แยกรายการสินค้าออกมาทีละบรรทัด: 1 แถว = 1 รายการสินค้า)
+            // 1. Sales Sheet (1 แถว = 1 รายการสินค้า)
             const salesRows = [];
             state.sales.forEach(s => {
                 const isVoid = s.status === "VOID";
@@ -3124,7 +3246,6 @@
                         });
                     });
                 } else {
-                    // Fallback กรณีบิลเก่าไม่มี array items
                     salesRows.push({
                         "วัน-เวลา": dateStr,
                         "เลขที่บิล": s.billId,
@@ -3147,7 +3268,7 @@
                 { wch: 18 }, { wch: 24 }, { wch: 44 }
             ];
 
-            // 2. Sales_Summary Sheet (สรุป 1 แถวต่อ 1 บิล ใช้ ", " คั่นรายการไม่ให้ข้อความติดกัน)
+            // 2. Sales_Summary Sheet (1 แถว = 1 บิล)
             const summaryRows = state.sales.map(s => {
                 const isVoid = s.status === "VOID";
                 const itemsComma = (Array.isArray(s.items) && s.items.length)
@@ -3172,7 +3293,8 @@
             ];
 
             // 3. Products Sheet
-            const wsProd = XLSX.utils.json_to_sheet(state.products.map(p => ({
+            const wsProd = XLSX.utils.json_to_sheet(state.products.map((p, idx) => ({
+                SortOrder: idx + 1,
                 PartCode: p.partCode,
                 NameEN: p.nameEN,
                 NameTH: p.nameTH,
@@ -3181,7 +3303,7 @@
                 Stock: Number(p.stock) || 0
             })));
             wsProd["!cols"] = [
-                { wch: 18 }, { wch: 32 }, { wch: 26 },
+                { wch: 10 }, { wch: 18 }, { wch: 32 }, { wch: 26 },
                 { wch: 18 }, { wch: 12 }, { wch: 10 }
             ];
 
@@ -3349,7 +3471,7 @@
             textarea.select();
             textarea.setSelectionRange(0, 999999);
             document.execCommand("copy");
-            showToast("คัดลอกโค้ด Code.gs v4.4 เรียบร้อยแล้ว!", "success");
+            showToast("คัดลอกโค้ด Code.gs v4.5 เรียบร้อยแล้ว!", "success");
         }
 
         // =========================================================================
@@ -3357,7 +3479,7 @@
         // =========================================================================
         window.addEventListener("DOMContentLoaded", () => {
             document.getElementById("gasUrlInput").value = state.gasUrl;
-            document.getElementById("gasCodeTextarea").value = GAS_CODE_V44;
+            document.getElementById("gasCodeTextarea").value = GAS_CODE_V45;
             syncPaymentQrAdminUi();
             syncReceiptLogoAdminUi();
             loadCacheFromLocal();
