@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GWM Merchandise POS — Motor Expo (v4.2)</title>
+    <title>GWM Merchandise POS — Motor Expo (v4.4)</title>
 
     <!-- Google Fonts: Prompt & Sarabun -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,7 +65,7 @@
                             <span id="syncStatusText">กำลังซิงก์...</span>
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-500 hidden sm:block">Motor Expo Official Booth • Google Sheets Live (v4.2)</p>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Motor Expo Official Booth • Google Sheets Live (v4.4)</p>
                 </div>
             </div>
 
@@ -95,7 +95,7 @@
                 <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
                 <div>
                     <p class="font-semibold" id="scriptErrorTitle">ตรวจพบปัญหาการเชื่อมต่อ Google Apps Script</p>
-                    <p class="text-rose-700 mt-0.5" id="scriptErrorDesc">กรุณาอัปเดตโค้ด Code.gs v4.2 ในแท็บ "4. เชื่อมต่อ Google Sheets" แล้วกด Deploy > Manage deployments > Edit (ดินสอ) > New version > Deploy</p>
+                    <p class="text-rose-700 mt-0.5" id="scriptErrorDesc">กรุณาอัปเดตโค้ด Code.gs v4.4 ในแท็บ "4. เชื่อมต่อ Google Sheets" แล้วกด Run ฟังก์ชัน authorizeDrivePermission 1 ครั้ง จากนั้น Deploy > Manage deployments > Edit > New version > Deploy</p>
                 </div>
             </div>
             <button onclick="openSetupTab()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shrink-0 transition">
@@ -395,25 +395,81 @@
                     </div>
                 </div>
 
+                <!-- FEATURE 1: ตั้งค่ารูป QR Code รับโอนเงิน (Google Drive Link) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+                    <div>
+                        <h2 class="font-semibold text-base text-slate-900">ตั้งค่ารูป QR Code รับโอนเงิน (Google Drive Link)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">วางลิงก์แชร์รูป QR Code บัญชีรับโอนจาก Google Drive (ตั้งค่าแชร์แบบทุกคนที่มีลิงก์ดูได้) เพื่อแสดงให้ลูกค้าสแกนทันทีเมื่อเลือกชำระด้วยการโอนเงิน</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-start gap-4">
+                        <div class="w-28 h-28 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 p-1.5">
+                            <img id="paymentQrAdminPreview" src="" alt="QR Preview" class="w-full h-full object-contain hidden">
+                            <span id="paymentQrAdminPlaceholder" class="text-[11px] text-slate-400 text-center px-2">ยังไม่มีรูป QR</span>
+                        </div>
+                        <div class="flex-1 w-full space-y-2.5">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-slate-700">ลิงก์รูป QR Code (Google Drive Share Link)</label>
+                                <input id="paymentQrUrlInput" type="url" oninput="handlePaymentQrInput()" onblur="handlePaymentQrInput()" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="btnSavePaymentQr" onclick="savePaymentQrUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition active:scale-95">
+                                    บันทึกลิงก์ QR รับโอนเงิน
+                                </button>
+                                <button onclick="clearPaymentQrUrl()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs sm:text-sm font-medium transition">
+                                    ลบลิงก์ QR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FEATURE 2: ตั้งค่าลิงก์รูปโลโก้ GWM สีขาวบน Google Drive (ไม่บังคับ) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+                    <div>
+                        <h2 class="font-semibold text-base text-slate-900">ลิงก์รูปโลโก้ GWM สีขาวบน Google Drive (ไม่บังคับ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">หากเว้นว่าง ระบบจะใช้โลโก้ GWM 2025 แนวนอนสีขาวแบบเวกเตอร์ (SVG) อัตโนมัติ หรือวางลิงก์รูป PNG โลโก้สีขาวจาก Google Drive เพื่อใช้ในบิลเงินสดและไฟล์ PDF</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-start gap-4">
+                        <div class="w-36 h-16 rounded-xl bg-[#D50000] border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 p-2">
+                            <img id="receiptLogoAdminPreview" src="" alt="Logo Preview" class="max-h-full max-w-full object-contain hidden">
+                            <span id="receiptLogoAdminPlaceholder" class="text-[11px] text-white/90 text-center font-semibold">ใช้ SVG 2025</span>
+                        </div>
+                        <div class="flex-1 w-full space-y-2.5">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-slate-700">ลิงก์รูปโลโก้ GWM สีขาว (Google Drive Share Link)</label>
+                                <input id="receiptLogoUrlInput" type="url" oninput="handleReceiptLogoInput()" onblur="handleReceiptLogoInput()" placeholder="เว้นว่างเพื่อใช้โลโก้ GWM 2025 สีขาวเริ่มต้น หรือวางลิงก์ Google Drive..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="btnSaveReceiptLogo" onclick="saveReceiptLogoUrl()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition active:scale-95">
+                                    บันทึกลิงก์โลโก้บิล
+                                </button>
+                                <button onclick="clearReceiptLogoUrl()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs sm:text-sm font-medium transition">
+                                    ใช้โลโก้ SVG เริ่มต้น
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-semibold text-base text-slate-900">โค้ด Google Apps Script (Code.gs v4.2)</h3>
-                            <p class="text-xs text-slate-500">รองรับ Header-Aware Mapping (แก้ปัญหาคอลัมน์สลับ), ยกเลิกการขายพร้อมคืนสต็อก (cancelSale), และจัดการหมวดหมู่</p>
+                            <h3 class="font-semibold text-base text-slate-900">โค้ด Google Apps Script (Code.gs v4.4)</h3>
+                            <p class="text-xs text-slate-500">รองรับ Header-Aware Mapping, ฟังก์ชัน authorizeDrivePermission แก้ปัญหาสิทธิ์ Drive, โลโก้ GWM 2025 สีขาว (SVG/Drive PNG), และออกบิล PDF แยกตามวันที่</p>
                         </div>
                         <button onclick="copyGasCode()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shrink-0 transition active:scale-95">
                             <i data-lucide="copy" class="w-4 h-4"></i>
-                            คัดลอกโค้ด Code.gs v4.2
+                            คัดลอกโค้ด Code.gs v4.4
                         </button>
                     </div>
 
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700 space-y-1">
-                        <p class="font-semibold text-slate-900">วิธีอัปเดตโค้ดบน Google Sheets (ใช้ URL เดิมได้ทันที):</p>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-amber-950 space-y-1.5">
+                        <p class="font-semibold text-amber-900">วิธีอัปเดตโค้ด &amp; อนุญาตสิทธิ์ Google Drive (ทำครั้งเดียวเพื่อให้สร้าง PDF ได้):</p>
                         <ol class="list-decimal list-inside space-y-1">
                             <li>เปิดไฟล์ Google Sheets → เมนู <strong>Extensions &gt; Apps Script</strong></li>
-                            <li>กดปุ่ม <strong>คัดลอกโค้ด Code.gs v4.2</strong> ด้านบน → วางทับโค้ดเก่าทั้งหมดแล้วกด <strong>Save</strong></li>
-                            <li>กดปุ่ม <strong>Deploy &gt; Manage deployments</strong> → คลิกไอคอน <strong>ดินสอ (Edit)</strong></li>
-                            <li>ช่อง Version เลือกเป็น <strong>New version</strong> → กด <strong>Deploy</strong></li>
+                            <li>กดปุ่ม <strong>คัดลอกโค้ด Code.gs v4.4</strong> ด้านบน → วางทับโค้ดเก่าทั้งหมดแล้วกด <strong>Save (Ctrl+S)</strong></li>
+                            <li><strong class="text-rose-700">สำคัญมาก (แก้ Error สร้าง PDF ไม่ได้):</strong> ด้านบนตัวแก้ไขโค้ด เลือกฟังก์ชัน <code class="px-1.5 py-0.5 rounded bg-white border border-amber-300 font-mono text-xs">authorizeDrivePermission</code> แล้วกดปุ่ม <strong>Run (▶)</strong> 1 ครั้ง → กด <strong>Review permissions &gt; เลือกบัญชี &gt; Advanced &gt; Go to ... (unsafe) &gt; Allow</strong></li>
+                            <li>กดปุ่ม <strong>Deploy &gt; Manage deployments</strong> → คลิกไอคอน <strong>ดินสอ (Edit)</strong> → ช่อง Version เลือก <strong>New version</strong> → กด <strong>Deploy</strong></li>
                             <li>กลับมาที่หน้าเว็บ POS แล้วกด <strong>รีเฟรช</strong> ได้เลยครับ</li>
                         </ol>
                     </div>
@@ -493,6 +549,11 @@
                     </div>
                 </div>
 
+                <!-- FEATURE 1: Transfer QR Code Display -->
+                <div id="checkoutTransferQrBox" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center space-y-2 animate-fade-in">
+                    <div id="checkoutTransferQrContent"></div>
+                </div>
+
                 <div class="space-y-1.5">
                     <label class="block text-xs font-semibold text-slate-700">หมายเหตุ (ไม่บังคับ)</label>
                     <input id="checkoutNoteInput" type="text" placeholder="เช่น ชื่อลูกค้า หรือหมายเลขอ้างอิง..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
@@ -559,18 +620,28 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: RECEIPT SUMMARY ==================== -->
+    <!-- ==================== MODAL: RECEIPT SUMMARY + SCANNABLE QR ==================== -->
     <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
-            <div class="p-6 text-center space-y-2 border-b border-slate-100">
-                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+            <div class="p-5 text-center space-y-1.5 border-b border-slate-100">
+                <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
                     <i data-lucide="check" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-bold text-lg text-slate-900">บันทึกการขายสำเร็จ!</h3>
                 <p id="receiptBillNo" class="text-xs font-mono text-slate-500"></p>
             </div>
-            <div id="receiptBody" class="p-5 space-y-2 text-sm"></div>
-            <div class="p-4 bg-slate-50 border-t border-slate-100">
+            <div id="receiptBody" class="p-4 space-y-3 text-sm max-h-[60vh] overflow-y-auto"></div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnReceiptOpenPdf" onclick="openCurrentReceiptPdf()" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs transition active:scale-95">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                        เปิด / ดาวน์โหลด PDF
+                    </button>
+                    <button onclick="openCurrentReceiptPreview()" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-medium text-xs transition active:scale-95">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        ดูตัวอย่าง / พิมพ์บิล
+                    </button>
+                </div>
                 <button onclick="closeReceiptModal()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm">
                     ปิดหน้าต่าง
                 </button>
@@ -736,13 +807,65 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: BILL QR CODE (ADMIN HISTORY) ==================== -->
+    <div id="billQrModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-semibold text-base text-slate-900">QR Code บิลเงินสดดิจิทัล</h3>
+                    <p id="billQrModalNo" class="text-xs font-mono text-slate-500"></p>
+                </div>
+                <button onclick="closeBillQrModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">✕</button>
+            </div>
+            <div id="billQrModalBody" class="p-5 text-center space-y-3"></div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="billQrOpenPdfBtn" onclick="openBillQrModalPdf()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition active:scale-95">
+                        เปิด / ดาวน์โหลด PDF
+                    </button>
+                    <button onclick="openBillQrModalPreview()" class="py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold transition active:scale-95">
+                        ดูตัวอย่าง / พิมพ์บิล
+                    </button>
+                </div>
+                <button onclick="closeBillQrModal()" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-medium">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: RECEIPT PREVIEW (GWM 2025 OFFICIAL RED THEME) ==================== -->
+    <div id="receiptPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-fade-in">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="font-semibold text-sm sm:text-base text-slate-900 truncate">บิลเงินสดดิจิทัล (GWM 2025)</h3>
+                    <p id="rpmBillNo" class="text-xs font-mono text-slate-500"></p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="rpmGenDriveBtn" onclick="generatePdfFromPreview()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
+                        สร้าง PDF บน Drive
+                    </button>
+                    <button onclick="printReceiptPreview()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        พิมพ์ / Save PDF
+                    </button>
+                    <button onclick="closeReceiptPreviewModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">✕</button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto bg-slate-100 p-3 sm:p-5 flex justify-center">
+                <iframe id="receiptPreviewFrame" class="w-full max-w-[460px] min-h-[640px] bg-white rounded-xl shadow-md border border-slate-200"></iframe>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
     <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
     <script>
         // =========================================================================
-        // 1. CONFIGURATION & STATE (Production v4.2 - No Demo Data)
+        // 1. CONFIGURATION & STATE (Production v4.4 - Preserving v4.2)
         // =========================================================================
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw0rq30O2XnbXv2jPu-TfnIA0keS8hp1RGKKbh-XScE0f5kBPNDp_CEvmM1EVG26LXT/exec";
         const STORAGE_PREFIX = "gwm_pos_v42_";
@@ -750,6 +873,8 @@
 
         let state = {
             gasUrl: localStorage.getItem(STORAGE_PREFIX + "gas_url") || DEFAULT_GAS_URL,
+            paymentQrUrl: localStorage.getItem(STORAGE_PREFIX + "payment_qr_url") || "",
+            receiptLogoUrl: localStorage.getItem(STORAGE_PREFIX + "receipt_logo_url") || "",
             products: [],
             sales: [],
             inbound: [],
@@ -763,703 +888,818 @@
             inboundPreview: [],
             editingPartCode: null,
             voidingBillId: null,
+            currentReceiptSale: null,
+            billQrSale: null,
+            previewSale: null,
             stockAdjust: { partCode: null, mode: "add" },
             isSyncing: false
         };
 
         let html5QrScanner = null;
 
-        // =========================================================================
-        // 2. EMBEDDED GOOGLE APPS SCRIPT (Code.gs v4.2 - Header-Based Mapping)
-        // =========================================================================
-        const GAS_CODE_V42 = `/**
- * GWM Merchandise POS — Motor Expo (Google Apps Script v4.2)
- * - Header-Based Mapping (ป้องกันคอลัมน์สลับ/เลื่อน 100%)
- * - รองรับ Alias ชื่อหัวคอลัมน์หลายรูปแบบ + เพิ่มคอลัมน์ที่ขาดให้อัตโนมัติ
- * - รองรับ voidSale (ยกเลิกการขาย + คืนสต็อกอัตโนมัติด้วย LockService)
- * - รองรับการจัดการหมวดหมู่ (saveCategories, renameCategory, deleteCategory)
- */
-
-const SHEET_PRODUCTS = "Products";
-const SHEET_INBOUND = "Inbound";
-const SHEET_SALES = "Sales";
-const SHEET_CATEGORIES = "Categories";
-
-const DEFAULT_HEADERS = {
-  [SHEET_PRODUCTS]: ["PartCode", "NameEN", "NameTH", "Category", "Price", "Stock", "ImageUrl"],
-  [SHEET_INBOUND]: ["Timestamp", "DocRef", "PartCode", "NameEN", "Qty"],
-  [SHEET_SALES]: ["Timestamp", "BillId", "ItemsJSON", "ItemsSummary", "TotalQty", "TotalAmount", "PaymentMethod", "Status", "VoidedAt", "VoidReason", "Note"],
-  [SHEET_CATEGORIES]: ["CategoryName"]
-};
-
-function doGet(e) {
-  try {
-    ensureAllSheets();
-    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "getAll";
-    if (action === "ping") {
-      return jsonResponse({ status: "ok", version: "4.2", timestamp: new Date().toISOString() });
-    }
-    return jsonResponse({
-      status: "ok",
-      version: "4.2",
-      products: readProducts(),
-      sales: readSales(),
-      inbound: readInbound(),
-      categories: readCategories()
-    });
-  } catch (err) {
-    return jsonResponse({ status: "error", message: String(err) });
-  }
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(20000);
-    ensureAllSheets();
-
-    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-    const payload = JSON.parse(raw);
-    const action = String(payload.action || "");
-
-    if (action === "recordSale") {
-      return jsonResponse(handleRecordSale(payload));
-    }
-    if (action === "voidSale" || action === "cancelSale") {
-      return jsonResponse(handleVoidSale(payload));
-    }
-    if (action === "recordInbound") {
-      return jsonResponse(handleRecordInbound(payload));
-    }
-    if (action === "updateProductNamesOnly") {
-      return jsonResponse(handleUpdateProductNamesOnly(payload));
-    }
-    if (action === "saveProduct") {
-      return jsonResponse(handleSaveProduct(payload));
-    }
-    if (action === "adjustStock") {
-      return jsonResponse(handleAdjustStock(payload));
-    }
-    if (action === "saveCategories") {
-      return jsonResponse(handleSaveCategories(payload));
-    }
-    if (action === "renameCategory") {
-      return jsonResponse(handleRenameCategory(payload));
-    }
-    if (action === "deleteCategory") {
-      return jsonResponse(handleDeleteCategory(payload));
-    }
-
-    return jsonResponse({ status: "error", message: "Unknown action: " + action });
-  } catch (err) {
-    return jsonResponse({ status: "error", message: String(err) });
-  } finally {
-    try { lock.releaseLock(); } catch (e2) {}
-  }
-}
-
-// ==================== CORE HELPERS (HEADER-BASED) ====================
-
-function jsonResponse(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function ensureAllSheets() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  Object.keys(DEFAULT_HEADERS).forEach(function(name) {
-    let sh = ss.getSheetByName(name);
-    if (!sh) {
-      sh = ss.insertSheet(name);
-      sh.getRange(1, 1, 1, DEFAULT_HEADERS[name].length).setValues([DEFAULT_HEADERS[name]]);
-      sh.setFrozenRows(1);
-    } else if (sh.getLastRow() === 0) {
-      sh.getRange(1, 1, 1, DEFAULT_HEADERS[name].length).setValues([DEFAULT_HEADERS[name]]);
-      sh.setFrozenRows(1);
-    }
-  });
-}
-
-function normalizeHeaderKey(h) {
-  return String(h || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-
-function getHeaderMap(sheet) {
-  const lastCol = Math.max(sheet.getLastColumn(), 1);
-  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
-  const map = {};
-  headers.forEach(function(h, idx) {
-    const k = normalizeHeaderKey(h);
-    if (k && map[k] === undefined) map[k] = idx;
-  });
-  return { headers: headers, map: map };
-}
-
-function ensureColumns(sheet, requiredCols) {
-  const info = getHeaderMap(sheet);
-  let headers = info.headers.slice();
-  const map = info.map;
-  let added = false;
-
-  requiredCols.forEach(function(colDef) {
-    const aliases = Array.isArray(colDef.aliases) ? colDef.aliases : [colDef.name];
-    let found = false;
-    for (let i = 0; i < aliases.length; i++) {
-      if (map[normalizeHeaderKey(aliases[i])] !== undefined) {
-        found = true;
-        break;
-      }
-    }
-    if (!found) {
-      headers.push(colDef.name);
-      map[normalizeHeaderKey(colDef.name)] = headers.length - 1;
-      added = true;
-    }
-  });
-
-  if (added) {
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-  }
-  return { headers: headers, map: map };
-}
-
-function findColIdx(map, aliases) {
-  for (let i = 0; i < aliases.length; i++) {
-    const idx = map[normalizeHeaderKey(aliases[i])];
-    if (idx !== undefined) return idx;
-  }
-  return -1;
-}
-
-function getCellByAliases(row, map, aliases, fallback) {
-  const idx = findColIdx(map, aliases);
-  if (idx === -1 || idx >= row.length) return fallback;
-  const val = row[idx];
-  return (val === "" || val === null || val === undefined) ? fallback : val;
-}
-
-function toIsoSafe(val) {
-  if (!val) return "";
-  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
-    return val.toISOString();
-  }
-  const s = String(val).trim();
-  if (/^\\d+$/.test(s)) return "";
-  const d = new Date(s);
-  if (!isNaN(d.getTime()) && s.length >= 8) return d.toISOString();
-  return s;
-}
-
-function appendMappedRow(sheet, colSpecs, dataObj) {
-  const info = ensureColumns(sheet, colSpecs);
-  const row = new Array(info.headers.length).fill("");
-  colSpecs.forEach(function(spec) {
-    const idx = findColIdx(info.map, spec.aliases);
-    if (idx !== -1 && dataObj[spec.key] !== undefined) {
-      row[idx] = dataObj[spec.key];
-    }
-  });
-  sheet.appendRow(row);
-}
-
-// ==================== READ FUNCTIONS ====================
-
-function readProducts() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const data = sh.getDataRange().getValues();
-  const info = getHeaderMap(sh);
-  const out = [];
-
-  for (let r = 1; r < data.length; r++) {
-    const row = data[r];
-    const partCode = String(getCellByAliases(row, info.map, ["PartCode", "Part_Code", "SKU", "Code"], "")).trim();
-    if (!partCode) continue;
-    out.push({
-      partCode: partCode,
-      nameEN: String(getCellByAliases(row, info.map, ["NameEN", "EnglishName", "Name"], partCode)).trim(),
-      nameTH: String(getCellByAliases(row, info.map, ["NameTH", "ThaiName"], "")).trim(),
-      category: String(getCellByAliases(row, info.map, ["Category", "Group"], "ทั่วไป")).trim() || "ทั่วไป",
-      price: Number(getCellByAliases(row, info.map, ["Price", "SalePrice", "UnitPrice"], 0)) || 0,
-      stock: Number(getCellByAliases(row, info.map, ["Stock", "Qty", "Quantity", "Balance"], 0)) || 0,
-      imageUrl: String(getCellByAliases(row, info.map, ["ImageUrl", "Image", "Photo"], "")).trim()
-    });
-  }
-  return out;
-}
-
-function readInbound() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_INBOUND);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const data = sh.getDataRange().getValues();
-  const info = getHeaderMap(sh);
-  const out = [];
-
-  for (let r = 1; r < data.length; r++) {
-    const row = data[r];
-    const partCode = String(getCellByAliases(row, info.map, ["PartCode", "Part_Code", "SKU"], "")).trim();
-    if (!partCode) continue;
-    out.push({
-      timestamp: toIsoSafe(getCellByAliases(row, info.map, ["Timestamp", "Date", "CreatedAt"], "")),
-      docRef: String(getCellByAliases(row, info.map, ["DocRef", "BorrowingNumber", "BillOfBorrowingNumber", "Ref"], "-")).trim(),
-      partCode: partCode,
-      nameEN: String(getCellByAliases(row, info.map, ["NameEN", "EnglishName", "Name"], partCode)).trim(),
-      qty: Number(getCellByAliases(row, info.map, ["Qty", "QtyAdded", "Quantity", "LendingQuantity"], 0)) || 0
-    });
-  }
-  return out.reverse();
-}
-
-function readSales() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_SALES);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const data = sh.getDataRange().getValues();
-  const info = getHeaderMap(sh);
-  const out = [];
-
-  for (let r = 1; r < data.length; r++) {
-    const row = data[r];
-    const billId = String(getCellByAliases(row, info.map, ["BillId", "OrderId", "ReceiptNo", "BillNo"], "")).trim();
-    if (!billId) continue;
-
-    let items = [];
-    const rawItems = getCellByAliases(row, info.map, ["ItemsJSON", "Items"], "");
-    if (rawItems) {
-      try { items = JSON.parse(String(rawItems)); } catch (e) { items = []; }
-    }
-
-    const statusRaw = String(getCellByAliases(row, info.map, ["Status"], "COMPLETED")).trim().toUpperCase();
-    out.push({
-      timestamp: toIsoSafe(getCellByAliases(row, info.map, ["Timestamp", "Date", "CreatedAt"], "")),
-      billId: billId,
-      items: Array.isArray(items) ? items : [],
-      itemsSummary: String(getCellByAliases(row, info.map, ["ItemsSummary", "Summary"], "")).trim(),
-      totalQty: Number(getCellByAliases(row, info.map, ["TotalQty", "Qty", "Quantity"], 0)) || 0,
-      totalAmount: Number(getCellByAliases(row, info.map, ["TotalAmount", "Total", "Amount", "GrandTotal"], 0)) || 0,
-      paymentMethod: String(getCellByAliases(row, info.map, ["PaymentMethod", "Payment"], "-")).trim(),
-      status: statusRaw === "VOID" ? "VOID" : "COMPLETED",
-      voidedAt: toIsoSafe(getCellByAliases(row, info.map, ["VoidedAt"], "")),
-      voidReason: String(getCellByAliases(row, info.map, ["VoidReason"], "")).trim(),
-      note: String(getCellByAliases(row, info.map, ["Note", "Remark"], "")).trim()
-    });
-  }
-  return out.reverse();
-}
-
-function readCategories() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CATEGORIES);
-  const set = {};
-  set["ทั่วไป"] = true;
-  if (sh && sh.getLastRow() >= 2) {
-    const data = sh.getDataRange().getValues();
-    for (let r = 1; r < data.length; r++) {
-      const c = String(data[r][0] || "").trim();
-      if (c) set[c] = true;
-    }
-  }
-  const products = readProducts();
-  products.forEach(function(p) {
-    if (p.category) set[p.category] = true;
-  });
-  return Object.keys(set);
-}
-
-// ==================== WRITE HANDLERS ====================
-
-function handleRecordSale(payload) {
-  const items = Array.isArray(payload.items) ? payload.items : [];
-  if (!items.length) return { status: "error", message: "No items in sale" };
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);
-  const prodInfo = getHeaderMap(prodSheet);
-  const prodData = prodSheet.getDataRange().getValues();
-  const colPart = findColIdx(prodInfo.map, ["PartCode", "Part_Code", "SKU"]);
-  const colStock = findColIdx(prodInfo.map, ["Stock", "Qty", "Quantity"]);
-
-  // Deduct stock
-  items.forEach(function(item) {
-    const code = String(item.partCode || "").trim();
-    const qty = Number(item.qty) || 0;
-    if (!code || qty <= 0) return;
-    for (let r = 1; r < prodData.length; r++) {
-      if (String(prodData[r][colPart] || "").trim() === code) {
-        const currentStock = Number(prodData[r][colStock]) || 0;
-        const newStock = Math.max(0, currentStock - qty);
-        prodData[r][colStock] = newStock;
-        prodSheet.getRange(r + 1, colStock + 1).setValue(newStock);
-        break;
-      }
-    }
-  });
-
-  const billId = String(payload.billId || ("GWM-" + Date.now()));
-  const nowIso = new Date().toISOString();
-  const summary = items.map(function(i) {
-    return (i.nameEN || i.partCode) + " x" + i.qty;
-  }).join(", ");
-
-  const salesSheet = ss.getSheetByName(SHEET_SALES);
-  const salesSpecs = [
-    { key: "timestamp", name: "Timestamp", aliases: ["Timestamp", "Date"] },
-    { key: "billId", name: "BillId", aliases: ["BillId", "OrderId", "ReceiptNo"] },
-    { key: "itemsJSON", name: "ItemsJSON", aliases: ["ItemsJSON", "Items"] },
-    { key: "itemsSummary", name: "ItemsSummary", aliases: ["ItemsSummary"] },
-    { key: "totalQty", name: "TotalQty", aliases: ["TotalQty"] },
-    { key: "totalAmount", name: "TotalAmount", aliases: ["TotalAmount", "Total"] },
-    { key: "paymentMethod", name: "PaymentMethod", aliases: ["PaymentMethod", "Payment"] },
-    { key: "status", name: "Status", aliases: ["Status"] },
-    { key: "voidedAt", name: "VoidedAt", aliases: ["VoidedAt"] },
-    { key: "voidReason", name: "VoidReason", aliases: ["VoidReason"] },
-    { key: "note", name: "Note", aliases: ["Note"] }
-  ];
-
-  appendMappedRow(salesSheet, salesSpecs, {
-    timestamp: nowIso,
-    billId: billId,
-    itemsJSON: JSON.stringify(items),
-    itemsSummary: summary,
-    totalQty: Number(payload.totalQty) || 0,
-    totalAmount: Number(payload.totalAmount) || 0,
-    paymentMethod: String(payload.paymentMethod || "-"),
-    status: "COMPLETED",
-    voidedAt: "",
-    voidReason: "",
-    note: String(payload.note || "")
-  });
-
-  return {
-    status: "ok",
-    billId: billId,
-    products: readProducts(),
-    sales: readSales()
-  };
-}
-
-function handleVoidSale(payload) {
-  const billId = String(payload.billId || "").trim();
-  const reason = String(payload.reason || "").trim();
-  if (!billId) return { status: "error", message: "Missing billId" };
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const salesSheet = ss.getSheetByName(SHEET_SALES);
-  const salesSpecs = [
-    { key: "status", name: "Status", aliases: ["Status"] },
-    { key: "voidedAt", name: "VoidedAt", aliases: ["VoidedAt"] },
-    { key: "voidReason", name: "VoidReason", aliases: ["VoidReason"] }
-  ];
-  const salesInfo = ensureColumns(salesSheet, salesSpecs);
-  const salesData = salesSheet.getDataRange().getValues();
-
-  const colBill = findColIdx(salesInfo.map, ["BillId", "OrderId", "ReceiptNo", "BillNo"]);
-  const colItems = findColIdx(salesInfo.map, ["ItemsJSON", "Items"]);
-  const colStatus = findColIdx(salesInfo.map, ["Status"]);
-  const colVoidedAt = findColIdx(salesInfo.map, ["VoidedAt"]);
-  const colVoidReason = findColIdx(salesInfo.map, ["VoidReason"]);
-
-  let targetRow = -1;
-  for (let r = 1; r < salesData.length; r++) {
-    if (String(salesData[r][colBill] || "").trim() === billId) {
-      targetRow = r;
-      break;
-    }
-  }
-  if (targetRow === -1) return { status: "error", message: "ไม่พบเลขที่บิล: " + billId };
-
-  const currentStatus = String(salesData[targetRow][colStatus] || "").trim().toUpperCase();
-  if (currentStatus === "VOID") {
-    return { status: "error", message: "บิลนี้ถูกยกเลิกไปแล้ว" };
-  }
-
-  // Mark VOID
-  const nowIso = new Date().toISOString();
-  salesSheet.getRange(targetRow + 1, colStatus + 1).setValue("VOID");
-  salesSheet.getRange(targetRow + 1, colVoidedAt + 1).setValue(nowIso);
-  if (colVoidReason !== -1) {
-    salesSheet.getRange(targetRow + 1, colVoidReason + 1).setValue(reason);
-  }
-
-  // Restore stock
-  let items = [];
-  if (colItems !== -1 && salesData[targetRow][colItems]) {
-    try { items = JSON.parse(String(salesData[targetRow][colItems])); } catch (e) { items = []; }
-  }
-
-  if (Array.isArray(items) && items.length > 0) {
-    const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);
-    const prodInfo = getHeaderMap(prodSheet);
-    const prodData = prodSheet.getDataRange().getValues();
-    const colPart = findColIdx(prodInfo.map, ["PartCode", "Part_Code", "SKU"]);
-    const colStock = findColIdx(prodInfo.map, ["Stock", "Qty", "Quantity"]);
-
-    items.forEach(function(item) {
-      const code = String(item.partCode || "").trim();
-      const qty = Number(item.qty) || 0;
-      if (!code || qty <= 0) return;
-      for (let r = 1; r < prodData.length; r++) {
-        if (String(prodData[r][colPart] || "").trim() === code) {
-          const newStock = (Number(prodData[r][colStock]) || 0) + qty;
-          prodData[r][colStock] = newStock;
-          prodSheet.getRange(r + 1, colStock + 1).setValue(newStock);
-          break;
-        }
-      }
-    });
-  }
-
-  return {
-    status: "ok",
-    billId: billId,
-    products: readProducts(),
-    sales: readSales()
-  };
-}
-
-function handleRecordInbound(payload) {
-  const items = Array.isArray(payload.items) ? payload.items : [];
-  if (!items.length) return { status: "error", message: "No inbound items" };
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const inbSheet = ss.getSheetByName(SHEET_INBOUND);
-  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);
-  const nowIso = new Date().toISOString();
-
-  const inbSpecs = [
-    { key: "timestamp", name: "Timestamp", aliases: ["Timestamp", "Date"] },
-    { key: "docRef", name: "DocRef", aliases: ["DocRef", "BorrowingNumber", "BillOfBorrowingNumber"] },
-    { key: "partCode", name: "PartCode", aliases: ["PartCode"] },
-    { key: "nameEN", name: "NameEN", aliases: ["NameEN", "EnglishName"] },
-    { key: "qty", name: "Qty", aliases: ["Qty", "QtyAdded", "Quantity"] }
-  ];
-
-  const prodSpecs = [
-    { key: "partCode", name: "PartCode", aliases: ["PartCode"] },
-    { key: "nameEN", name: "NameEN", aliases: ["NameEN"] },
-    { key: "nameTH", name: "NameTH", aliases: ["NameTH"] },
-    { key: "category", name: "Category", aliases: ["Category"] },
-    { key: "price", name: "Price", aliases: ["Price"] },
-    { key: "stock", name: "Stock", aliases: ["Stock"] },
-    { key: "imageUrl", name: "ImageUrl", aliases: ["ImageUrl"] }
-  ];
-
-  const prodInfo = ensureColumns(prodSheet, prodSpecs);
-  const prodData = prodSheet.getDataRange().getValues();
-  const colPart = findColIdx(prodInfo.map, ["PartCode"]);
-  const colNameEN = findColIdx(prodInfo.map, ["NameEN"]);
-  const colStock = findColIdx(prodInfo.map, ["Stock"]);
-
-  items.forEach(function(item) {
-    const code = String(item.partCode || "").trim();
-    const nameEN = String(item.nameEN || code).trim();
-    const docRef = String(item.docRef || "D365-INBOUND").trim();
-    const qty = Number(item.qty) || 0;
-    if (!code || qty <= 0) return;
-
-    appendMappedRow(inbSheet, inbSpecs, {
-      timestamp: nowIso,
-      docRef: docRef,
-      partCode: code,
-      nameEN: nameEN,
-      qty: qty
-    });
-
-    let foundRow = -1;
-    for (let r = 1; r < prodData.length; r++) {
-      if (String(prodData[r][colPart] || "").trim() === code) {
-        foundRow = r;
-        break;
-      }
-    }
-
-    if (foundRow !== -1) {
-      const newStock = (Number(prodData[foundRow][colStock]) || 0) + qty;
-      prodData[foundRow][colStock] = newStock;
-      prodSheet.getRange(foundRow + 1, colStock + 1).setValue(newStock);
-      if (nameEN && nameEN !== code) {
-        prodSheet.getRange(foundRow + 1, colNameEN + 1).setValue(nameEN);
-      }
-    } else {
-      appendMappedRow(prodSheet, prodSpecs, {
-        partCode: code,
-        nameEN: nameEN,
-        nameTH: "",
-        category: "ทั่วไป",
-        price: 0,
-        stock: qty,
-        imageUrl: ""
-      });
-      prodData.push([code, nameEN, "", "ทั่วไป", 0, qty, ""]);
-    }
-  });
-
-  return {
-    status: "ok",
-    products: readProducts(),
-    inbound: readInbound()
-  };
-}
-
-function handleUpdateProductNamesOnly(payload) {
-  const items = Array.isArray(payload.items) ? payload.items : [];
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);
-  const prodInfo = getHeaderMap(prodSheet);
-  const prodData = prodSheet.getDataRange().getValues();
-  const colPart = findColIdx(prodInfo.map, ["PartCode"]);
-  const colNameEN = findColIdx(prodInfo.map, ["NameEN"]);
-  let updated = 0;
-
-  items.forEach(function(item) {
-    const code = String(item.partCode || "").trim();
-    const nameEN = String(item.nameEN || "").trim();
-    if (!code || !nameEN) return;
-    for (let r = 1; r < prodData.length; r++) {
-      if (String(prodData[r][colPart] || "").trim() === code) {
-        prodSheet.getRange(r + 1, colNameEN + 1).setValue(nameEN);
-        updated++;
-        break;
-      }
-    }
-  });
-
-  return { status: "ok", updated: updated, products: readProducts() };
-}
-
-function handleSaveProduct(payload) {
-  const p = payload.product || {};
-  const code = String(p.partCode || "").trim();
-  if (!code) return { status: "error", message: "Missing PartCode" };
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);
-  const prodSpecs = [
-    { key: "partCode", name: "PartCode", aliases: ["PartCode"] },
-    { key: "nameEN", name: "NameEN", aliases: ["NameEN"] },
-    { key: "nameTH", name: "NameTH", aliases: ["NameTH"] },
-    { key: "category", name: "Category", aliases: ["Category"] },
-    { key: "price", name: "Price", aliases: ["Price"] },
-    { key: "stock", name: "Stock", aliases: ["Stock"] },
-    { key: "imageUrl", name: "ImageUrl", aliases: ["ImageUrl"] }
-  ];
-  const info = ensureColumns(prodSheet, prodSpecs);
-  const data = prodSheet.getDataRange().getValues();
-  const colPart = findColIdx(info.map, ["PartCode"]);
-
-  let targetRow = -1;
-  for (let r = 1; r < data.length; r++) {
-    if (String(data[r][colPart] || "").trim() === code) {
-      targetRow = r;
-      break;
-    }
-  }
-
-  const rowObj = {
-    partCode: code,
-    nameEN: String(p.nameEN || code).trim(),
-    nameTH: String(p.nameTH || "").trim(),
-    category: String(p.category || "ทั่วไป").trim() || "ทั่วไป",
-    price: Number(p.price) || 0,
-    stock: Number(p.stock) || 0,
-    imageUrl: String(p.imageUrl || "").trim()
-  };
-
-  if (targetRow !== -1) {
-    prodSpecs.forEach(function(spec) {
-      const idx = findColIdx(info.map, spec.aliases);
-      if (idx !== -1) {
-        prodSheet.getRange(targetRow + 1, idx + 1).setValue(rowObj[spec.key]);
-      }
-    });
-  } else {
-    appendMappedRow(prodSheet, prodSpecs, rowObj);
-  }
-
-  return { status: "ok", products: readProducts(), categories: readCategories() };
-}
-
-function handleAdjustStock(payload) {
-  const code = String(payload.partCode || "").trim();
-  const delta = Number(payload.delta) || 0;
-  if (!code || delta === 0) return { status: "error", message: "Invalid stock adjustment" };
-
-  const prodSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);
-  const info = getHeaderMap(prodSheet);
-  const data = prodSheet.getDataRange().getValues();
-  const colPart = findColIdx(info.map, ["PartCode"]);
-  const colStock = findColIdx(info.map, ["Stock"]);
-
-  for (let r = 1; r < data.length; r++) {
-    if (String(data[r][colPart] || "").trim() === code) {
-      const newStock = Math.max(0, (Number(data[r][colStock]) || 0) + delta);
-      prodSheet.getRange(r + 1, colStock + 1).setValue(newStock);
-      break;
-    }
-  }
-  return { status: "ok", products: readProducts() };
-}
-
-function handleSaveCategories(payload) {
-  const list = Array.isArray(payload.categories) ? payload.categories : ["ทั่วไป"];
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CATEGORIES);
-  sh.clearContents();
-  sh.getRange(1, 1).setValue("CategoryName");
-  const clean = [];
-  const seen = {};
-  list.forEach(function(c) {
-    const s = String(c || "").trim();
-    if (s && !seen[s]) { seen[s] = true; clean.push([s]); }
-  });
-  if (!seen["ทั่วไป"]) clean.unshift(["ทั่วไป"]);
-  if (clean.length) sh.getRange(2, 1, clean.length, 1).setValues(clean);
-  return { status: "ok", categories: readCategories() };
-}
-
-function handleRenameCategory(payload) {
-  const oldName = String(payload.oldName || "").trim();
-  const newName = String(payload.newName || "").trim();
-  if (!oldName || !newName || oldName === newName) return { status: "error", message: "Invalid category name" };
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);
-  const info = getHeaderMap(prodSheet);
-  const data = prodSheet.getDataRange().getValues();
-  const colCat = findColIdx(info.map, ["Category"]);
-  if (colCat !== -1) {
-    for (let r = 1; r < data.length; r++) {
-      if (String(data[r][colCat] || "").trim() === oldName) {
-        prodSheet.getRange(r + 1, colCat + 1).setValue(newName);
-      }
-    }
-  }
-  const cats = readCategories().map(function(c) { return c === oldName ? newName : c; });
-  handleSaveCategories({ categories: cats });
-  return { status: "ok", products: readProducts(), categories: readCategories() };
-}
-
-function handleDeleteCategory(payload) {
-  const name = String(payload.name || "").trim();
-  if (!name || name === "ทั่วไป") return { status: "error", message: "ไม่สามารถลบหมวดหมู่ทั่วไปได้" };
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);
-  const info = getHeaderMap(prodSheet);
-  const data = prodSheet.getDataRange().getValues();
-  const colCat = findColIdx(info.map, ["Category"]);
-  if (colCat !== -1) {
-    for (let r = 1; r < data.length; r++) {
-      if (String(data[r][colCat] || "").trim() === name) {
-        prodSheet.getRange(r + 1, colCat + 1).setValue("ทั่วไป");
-      }
-    }
-  }
-  const cats = readCategories().filter(function(c) { return c !== name; });
-  handleSaveCategories({ categories: cats });
-  return { status: "ok", products: readProducts(), categories: readCategories() };
-}`;
+        // Faithful GWM 2025 Horizontal White Logo SVG (Double-ring oval + Twin-peak beacon + Wide geometric GWM)
+        const GWM_2025_WHITE_LOGO_SVG = `<svg width="176" height="36" viewBox="0 0 360 74" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;"><ellipse cx="52" cy="37" rx="46" ry="31" fill="none" stroke="#FFFFFF" stroke-width="3.2"/><ellipse cx="52" cy="37" rx="39" ry="24.5" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><path d="M18 44 C22 54 34 57 45 55 C48 54.4 50 51 50 47 L50 18 L34 27 L34 40 C34 45 29 48 23 47 C20 46.5 18.8 45.2 18 44 Z" fill="#FFFFFF"/><path d="M86 44 C82 54 70 57 59 55 C56 54.4 54 51 54 47 L54 18 L70 27 L70 40 C70 45 75 48 81 47 C84 46.5 85.2 45.2 86 44 Z" fill="#FFFFFF"/><path d="M124 19 C116 19 112 24 112 31 L112 43 C112 50 116 55 124 55 L176 55 C179 55 181 53 181 50 L181 35 C181 32 179 30 176 30 L147 30 L147 39 L170 39 L170 46 L127 46 C124 46 123 44 123 41 L123 33 C123 30 124 28 127 28 L180 28 L180 19 Z" fill="#FFFFFF"/><path d="M190 19 L203 19 L213 42 L224 19 L235 19 L246 42 L256 19 L269 19 L252 55 L240 55 L229.5 33 L219 55 L207 55 Z" fill="#FFFFFF"/><path d="M279 19 L294 19 L314 42 L334 19 L349 19 L349 55 L338 55 L338 30 L318 53 L310 53 L290 30 L290 55 L279 55 Z" fill="#FFFFFF"/></svg>`;
 
         // =========================================================================
-        // 3. UTILITIES (SAFE DATE, IMAGE URL, TOAST, ESCAPE)
+        // 2. EMBEDDED GOOGLE APPS SCRIPT (Code.gs v4.4)
+        // =========================================================================
+        const GAS_CODE_V44 = [
+            "/**",
+            " * GWM Merchandise POS — Motor Expo (Google Apps Script v4.4)",
+            " * - กด Run ฟังก์ชัน authorizeDrivePermission() ด้านล่าง 1 ครั้งก่อน Deploy เพื่ออนุญาตสิทธิ์ Google Drive",
+            " * - Header-Based Mapping (ป้องกันคอลัมน์สลับ/เลื่อน 100%)",
+            " * - Settings Sheet สำหรับเก็บลิงก์รูป QR โอนเงิน (paymentQrUrl) และลิงก์โลโก้บิล (receiptLogoUrl)",
+            " * - สร้างบิลเงินสดดิจิทัล PDF (GWM 2025 Official Red Theme) ลง Google Drive แยกโฟลเดอร์ตามวันที่",
+            " * - รองรับ generateReceiptPdf สำหรับสร้างบิลย้อนหลัง, voidSale คืนสต็อก, และจัดการหมวดหมู่",
+            " */",
+            "",
+            "const SHEET_PRODUCTS = \"Products\";",
+            "const SHEET_INBOUND = \"Inbound\";",
+            "const SHEET_SALES = \"Sales\";",
+            "const SHEET_CATEGORIES = \"Categories\";",
+            "const SHEET_SETTINGS = \"Settings\";",
+            "const RECEIPT_ROOT_FOLDER = \"GWM_MotorExpo_Receipts\";",
+            "",
+            "const DEFAULT_HEADERS = {",
+            "  [SHEET_PRODUCTS]: [\"PartCode\", \"NameEN\", \"NameTH\", \"Category\", \"Price\", \"Stock\", \"ImageUrl\"],",
+            "  [SHEET_INBOUND]: [\"Timestamp\", \"DocRef\", \"PartCode\", \"NameEN\", \"Qty\"],",
+            "  [SHEET_SALES]: [\"Timestamp\", \"BillId\", \"ItemsJSON\", \"ItemsSummary\", \"TotalQty\", \"TotalAmount\", \"PaymentMethod\", \"Status\", \"VoidedAt\", \"VoidReason\", \"Note\", \"PdfUrl\"],",
+            "  [SHEET_CATEGORIES]: [\"CategoryName\"],",
+            "  [SHEET_SETTINGS]: [\"Key\", \"Value\"]",
+            "};",
+            "",
+            "/**",
+            " * [สำคัญ] เลือกฟังก์ชันนี้แล้วกด Run (▶) 1 ครั้งใน Apps Script Editor",
+            " * เพื่อขอสิทธิ์เข้าถึง Google Drive, Google Sheets และ UrlFetch สำหรับสร้างไฟล์ PDF",
+            " */",
+            "function authorizeDrivePermission() {",
+            "  const rootName = DriveApp.getRootFolder().getName();",
+            "  const sheetName = SpreadsheetApp.getActiveSpreadsheet().getName();",
+            "  const reqInfo = UrlFetchApp.getRequest(\"https://www.google.com\");",
+            "  Logger.log(\"Authorized OK | Drive Root: \" + rootName + \" | Sheet: \" + sheetName + \" | Fetch: \" + reqInfo.url);",
+            "  return \"Authorized OK: \" + rootName;",
+            "}",
+            "",
+            "function doGet(e) {",
+            "  try {",
+            "    ensureAllSheets();",
+            "    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : \"getAll\";",
+            "    if (action === \"ping\") {",
+            "      return jsonResponse({ status: \"ok\", version: \"4.4\", timestamp: new Date().toISOString() });",
+            "    }",
+            "    return jsonResponse({",
+            "      status: \"ok\",",
+            "      version: \"4.4\",",
+            "      products: readProducts(),",
+            "      sales: readSales(),",
+            "      inbound: readInbound(),",
+            "      categories: readCategories(),",
+            "      settings: readSettings()",
+            "    });",
+            "  } catch (err) {",
+            "    return jsonResponse({ status: \"error\", message: String(err) });",
+            "  }",
+            "}",
+            "",
+            "function doPost(e) {",
+            "  const lock = LockService.getScriptLock();",
+            "  try {",
+            "    lock.waitLock(20000);",
+            "    ensureAllSheets();",
+            "",
+            "    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : \"{}\";",
+            "    const payload = JSON.parse(raw);",
+            "    const action = String(payload.action || \"\");",
+            "",
+            "    if (action === \"recordSale\") return jsonResponse(handleRecordSale(payload));",
+            "    if (action === \"generateReceiptPdf\") return jsonResponse(handleGenerateReceiptPdf(payload));",
+            "    if (action === \"saveSettings\") return jsonResponse(handleSaveSettings(payload));",
+            "    if (action === \"voidSale\" || action === \"cancelSale\") return jsonResponse(handleVoidSale(payload));",
+            "    if (action === \"recordInbound\") return jsonResponse(handleRecordInbound(payload));",
+            "    if (action === \"updateProductNamesOnly\") return jsonResponse(handleUpdateProductNamesOnly(payload));",
+            "    if (action === \"saveProduct\") return jsonResponse(handleSaveProduct(payload));",
+            "    if (action === \"adjustStock\") return jsonResponse(handleAdjustStock(payload));",
+            "    if (action === \"saveCategories\") return jsonResponse(handleSaveCategories(payload));",
+            "    if (action === \"renameCategory\") return jsonResponse(handleRenameCategory(payload));",
+            "    if (action === \"deleteCategory\") return jsonResponse(handleDeleteCategory(payload));",
+            "",
+            "    return jsonResponse({ status: \"error\", message: \"Unknown action: \" + action });",
+            "  } catch (err) {",
+            "    return jsonResponse({ status: \"error\", message: String(err) });",
+            "  } finally {",
+            "    try { lock.releaseLock(); } catch (e2) {}",
+            "  }",
+            "}",
+            "",
+            "// ==================== CORE HELPERS (HEADER-BASED) ====================",
+            "",
+            "function jsonResponse(obj) {",
+            "  return ContentService",
+            "    .createTextOutput(JSON.stringify(obj))",
+            "    .setMimeType(ContentService.MimeType.JSON);",
+            "}",
+            "",
+            "function ensureAllSheets() {",
+            "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+            "  Object.keys(DEFAULT_HEADERS).forEach(function(name) {",
+            "    let sh = ss.getSheetByName(name);",
+            "    if (!sh) {",
+            "      sh = ss.insertSheet(name);",
+            "      sh.getRange(1, 1, 1, DEFAULT_HEADERS[name].length).setValues([DEFAULT_HEADERS[name]]);",
+            "      sh.setFrozenRows(1);",
+            "    } else if (sh.getLastRow() === 0) {",
+            "      sh.getRange(1, 1, 1, DEFAULT_HEADERS[name].length).setValues([DEFAULT_HEADERS[name]]);",
+            "      sh.setFrozenRows(1);",
+            "    }",
+            "  });",
+            "}",
+            "",
+            "function normalizeHeaderKey(h) {",
+            "  return String(h || \"\").trim().toLowerCase().replace(/[^a-z0-9]/g, \"\");",
+            "}",
+            "",
+            "function getHeaderMap(sheet) {",
+            "  const lastCol = Math.max(sheet.getLastColumn(), 1);",
+            "  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];",
+            "  const map = {};",
+            "  headers.forEach(function(h, idx) {",
+            "    const k = normalizeHeaderKey(h);",
+            "    if (k && map[k] === undefined) map[k] = idx;",
+            "  });",
+            "  return { headers: headers, map: map };",
+            "}",
+            "",
+            "function ensureColumns(sheet, requiredCols) {",
+            "  const info = getHeaderMap(sheet);",
+            "  let headers = info.headers.slice();",
+            "  const map = info.map;",
+            "  let added = false;",
+            "",
+            "  requiredCols.forEach(function(colDef) {",
+            "    const aliases = Array.isArray(colDef.aliases) ? colDef.aliases : [colDef.name];",
+            "    let found = false;",
+            "    for (let i = 0; i < aliases.length; i++) {",
+            "      if (map[normalizeHeaderKey(aliases[i])] !== undefined) { found = true; break; }",
+            "    }",
+            "    if (!found) {",
+            "      headers.push(colDef.name);",
+            "      map[normalizeHeaderKey(colDef.name)] = headers.length - 1;",
+            "      added = true;",
+            "    }",
+            "  });",
+            "",
+            "  if (added) sheet.getRange(1, 1, 1, headers.length).setValues([headers]);",
+            "  return { headers: headers, map: map };",
+            "}",
+            "",
+            "function findColIdx(map, aliases) {",
+            "  for (let i = 0; i < aliases.length; i++) {",
+            "    const idx = map[normalizeHeaderKey(aliases[i])];",
+            "    if (idx !== undefined) return idx;",
+            "  }",
+            "  return -1;",
+            "}",
+            "",
+            "function getCellByAliases(row, map, aliases, fallback) {",
+            "  const idx = findColIdx(map, aliases);",
+            "  if (idx === -1 || idx >= row.length) return fallback;",
+            "  const val = row[idx];",
+            "  return (val === \"\" || val === null || val === undefined) ? fallback : val;",
+            "}",
+            "",
+            "function toIsoSafe(val) {",
+            "  if (!val) return \"\";",
+            "  if (Object.prototype.toString.call(val) === \"[object Date]\" && !isNaN(val.getTime())) {",
+            "    return val.toISOString();",
+            "  }",
+            "  const s = String(val).trim();",
+            "  if (/^\\d+$/.test(s)) return \"\";",
+            "  const d = new Date(s);",
+            "  if (!isNaN(d.getTime()) && s.length >= 8) return d.toISOString();",
+            "  return s;",
+            "}",
+            "",
+            "function appendMappedRow(sheet, colSpecs, dataObj) {",
+            "  const info = ensureColumns(sheet, colSpecs);",
+            "  const row = new Array(info.headers.length).fill(\"\");",
+            "  colSpecs.forEach(function(spec) {",
+            "    const idx = findColIdx(info.map, spec.aliases);",
+            "    if (idx !== -1 && dataObj[spec.key] !== undefined) row[idx] = dataObj[spec.key];",
+            "  });",
+            "  sheet.appendRow(row);",
+            "}",
+            "",
+            "// ==================== DIGITAL RECEIPT PDF (GWM 2025 RED THEME) ====================",
+            "",
+            "function escHtmlSrv(s) {",
+            "  return String(s || \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\").replace(/\"/g, \"&quot;\");",
+            "}",
+            "",
+            "function getOrCreateDriveFolder(parent, name) {",
+            "  const it = parent ? parent.getFoldersByName(name) : DriveApp.getFoldersByName(name);",
+            "  if (it.hasNext()) return it.next();",
+            "  return parent ? parent.createFolder(name) : DriveApp.createFolder(name);",
+            "}",
+            "",
+            "function extractDriveFileIdSrv(url) {",
+            "  const raw = String(url || \"\").trim();",
+            "  if (!raw) return \"\";",
+            "  const patterns = [",
+            "    /drive\\.google\\.com\\/file\\/d\\/([a-zA-Z0-9_-]+)/,",
+            "    /drive\\.google\\.com\\/open\\?id=([a-zA-Z0-9_-]+)/,",
+            "    /drive\\.google\\.com\\/uc\\?.*id=([a-zA-Z0-9_-]+)/,",
+            "    /drive\\.google\\.com\\/thumbnail\\?id=([a-zA-Z0-9_-]+)/",
+            "  ];",
+            "  for (let i = 0; i < patterns.length; i++) {",
+            "    const m = raw.match(patterns[i]);",
+            "    if (m && m[1]) return m[1];",
+            "  }",
+            "  return \"\";",
+            "}",
+            "",
+            "function getReceiptLogoHtmlSrv() {",
+            "  const settings = readSettings();",
+            "  const logoUrl = String(settings.receiptLogoUrl || \"\").trim();",
+            "  if (logoUrl) {",
+            "    try {",
+            "      const fid = extractDriveFileIdSrv(logoUrl);",
+            "      if (fid) {",
+            "        const blob = DriveApp.getFileById(fid).getBlob();",
+            "        const b64 = Utilities.base64Encode(blob.getBytes());",
+            "        return \"<img src='data:\" + blob.getContentType() + \";base64,\" + b64 + \"' style='height:34px;max-width:200px;object-fit:contain;display:inline-block;'/>\";",
+            "      }",
+            "    } catch (eLogo) {}",
+            "  }",
+            "  return \"<svg width='176' height='36' viewBox='0 0 360 74' xmlns='http://www.w3.org/2000/svg'><ellipse cx='52' cy='37' rx='46' ry='31' fill='none' stroke='#FFFFFF' stroke-width='3.2'/><ellipse cx='52' cy='37' rx='39' ry='24.5' fill='none' stroke='#FFFFFF' stroke-width='2.4'/><path d='M18 44 C22 54 34 57 45 55 C48 54.4 50 51 50 47 L50 18 L34 27 L34 40 C34 45 29 48 23 47 C20 46.5 18.8 45.2 18 44 Z' fill='#FFFFFF'/><path d='M86 44 C82 54 70 57 59 55 C56 54.4 54 51 54 47 L54 18 L70 27 L70 40 C70 45 75 48 81 47 C84 46.5 85.2 45.2 86 44 Z' fill='#FFFFFF'/><path d='M124 19 C116 19 112 24 112 31 L112 43 C112 50 116 55 124 55 L176 55 C179 55 181 53 181 50 L181 35 C181 32 179 30 176 30 L147 30 L147 39 L170 39 L170 46 L127 46 C124 46 123 44 123 41 L123 33 C123 30 124 28 127 28 L180 28 L180 19 Z' fill='#FFFFFF'/><path d='M190 19 L203 19 L213 42 L224 19 L235 19 L246 42 L256 19 L269 19 L252 55 L240 55 L229.5 33 L219 55 L207 55 Z' fill='#FFFFFF'/><path d='M279 19 L294 19 L314 42 L334 19 L349 19 L349 55 L338 55 L338 30 L318 53 L310 53 L290 30 L290 55 L279 55 Z' fill='#FFFFFF'/></svg>\";",
+            "}",
+            "",
+            "function buildReceiptHtmlSrv(billObj, qrLink) {",
+            "  const dt = billObj.timestamp ? new Date(billObj.timestamp) : new Date();",
+            "  const dateStr = Utilities.formatDate(dt, \"GMT+7\", \"dd/MM/yyyy HH:mm\");",
+            "  const items = Array.isArray(billObj.items) ? billObj.items : [];",
+            "  const totalQty = Number(billObj.totalQty) || items.reduce(function(s, i) { return s + (Number(i.qty) || 0); }, 0);",
+            "  const totalAmt = Number(billObj.totalAmount) || 0;",
+            "  const compact = items.length >= 10;",
+            "  const rowFont = compact ? \"10.5px\" : \"12px\";",
+            "  const rowPad = compact ? \"3px 5px\" : \"4px 7px\";",
+            "  const qrData = qrLink || (\"GWM-RECEIPT:\" + billObj.billId);",
+            "  const qrUrl = \"https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=990000&data=\" + encodeURIComponent(qrData);",
+            "  const logoHtml = getReceiptLogoHtmlSrv();",
+            "",
+            "  const rowsHtml = items.map(function(it, idx) {",
+            "    const qty = Number(it.qty) || 0;",
+            "    const price = Number(it.price) || 0;",
+            "    const sub = qty * price;",
+            "    const label = escHtmlSrv(it.nameEN || it.partCode || \"-\") + (it.partCode ? \" (\" + escHtmlSrv(it.partCode) + \")\" : \"\");",
+            "    return \"<tr>\" +",
+            "      \"<td style='text-align:center;border:1px solid #D50000;padding:\" + rowPad + \";'>\" + (idx + 1) + \"</td>\" +",
+            "      \"<td style='border:1px solid #D50000;padding:\" + rowPad + \";'>\" + label + \"</td>\" +",
+            "      \"<td style='text-align:center;border:1px solid #D50000;padding:\" + rowPad + \";white-space:nowrap;'>\" + qty + \" ชิ้น x ฿\" + price.toLocaleString(\"en-US\") + \"</td>\" +",
+            "      \"<td style='text-align:right;border:1px solid #D50000;padding:\" + rowPad + \";white-space:nowrap;font-weight:700;'>฿\" + sub.toLocaleString(\"en-US\") + \"</td>\" +",
+            "    \"</tr>\";",
+            "  }).join(\"\");",
+            "",
+            "  return \"<!DOCTYPE html><html><head><meta charset='UTF-8'><style>\" +",
+            "    \"@page{size:A4 portrait;margin:0;} body{margin:0;padding:0;font-family:'Sarabun','Tahoma',sans-serif;color:#111;background:#fff;}\" +",
+            "    \".hdr{background:#D50000;color:#fff;text-align:center;padding:18px 24px 24px 24px;border-bottom-left-radius:50% 22px;border-bottom-right-radius:50% 22px;}\" +",
+            "    \".wrap{padding:14px 26px 18px 26px;}\" +",
+            "    \".tbl{width:100%;border-collapse:collapse;font-size:\" + rowFont + \";margin-top:8px;}\" +",
+            "    \".tbl th{background:#D50000;color:#fff;border:1px solid #D50000;padding:5px 7px;font-size:10.5px;}\" +",
+            "    \".net-bar{display:inline-block;background:#D50000;color:#fff;padding:7px 20px;font-size:16px;font-weight:700;transform:skewX(-12deg);box-shadow:0 3px 6px rgba(0,0,0,0.18);}\" +",
+            "    \".net-bar span{display:inline-block;transform:skewX(12deg);}\" +",
+            "    \".ftr{background:#D50000;color:#fff;text-align:center;padding:9px;font-size:11.5px;font-weight:600;margin-top:18px;}\" +",
+            "  \"</style></head><body>\" +",
+            "    \"<div class='hdr'>\" +",
+            "      \"<div style='margin-bottom:6px;'>\" + logoHtml + \"</div>\" +",
+            "      \"<div style='font-size:19px;font-weight:800;letter-spacing:0.5px;'>DIGITAL CASH RECEIPT</div>\" +",
+            "      \"<div style='font-size:16px;font-weight:700;margin-top:2px;'>บิลเงินสดดิจิทัล</div>\" +",
+            "      \"<div style='font-size:11.5px;margin-top:3px;opacity:0.95;'>GWM Merchandise - Motor Expo</div>\" +",
+            "    \"</div>\" +",
+            "    \"<div class='wrap'>\" +",
+            "      \"<table style='width:100%;border-collapse:collapse;font-size:11.5px;'><tr>\" +",
+            "        \"<td style='vertical-align:top;line-height:1.55;'><div><strong>เลขที่บิล:</strong> \" + escHtmlSrv(billObj.billId) + \"</div><div><strong>ชำระโดย:</strong> \" + escHtmlSrv(billObj.paymentMethod || \"-\") + \"</div></td>\" +",
+            "        \"<td style='text-align:right;vertical-align:top;line-height:1.55;'><div><strong>วันที่:</strong> \" + dateStr + \"</div></td>\" +",
+            "      \"</tr></table>\" +",
+            "      \"<table class='tbl'><thead><tr>\" +",
+            "        \"<th style='width:34px;text-align:center;'>ID</th>\" +",
+            "        \"<th style='text-align:left;'>Item</th>\" +",
+            "        \"<th style='width:115px;text-align:center;'>Qty</th>\" +",
+            "        \"<th style='width:85px;text-align:right;'>Amount</th>\" +",
+            "      \"</tr></thead><tbody>\" + rowsHtml + \"</tbody></table>\" +",
+            "      \"<table style='width:100%;border-collapse:collapse;margin-top:10px;'><tr>\" +",
+            "        \"<td style='width:55%;'></td>\" +",
+            "        \"<td style='width:45%;text-align:right;font-size:12.5px;line-height:1.7;'>\" +",
+            "          \"<div><span style='display:inline-block;width:85px;text-align:left;'>จำนวนชิ้น</span><strong style='display:inline-block;width:90px;text-align:right;'>\" + totalQty + \" ชิ้น</strong></div>\" +",
+            "          \"<div><span style='display:inline-block;width:85px;text-align:left;'>รวมเงิน</span><strong style='display:inline-block;width:90px;text-align:right;'>฿\" + totalAmt.toLocaleString(\"en-US\") + \"</strong></div>\" +",
+            "          \"<div style='margin-top:10px;'><div class='net-bar'><span>ยอดสุทธิ &nbsp;&nbsp; ฿\" + totalAmt.toLocaleString(\"en-US\") + \"</span></div></div>\" +",
+            "        \"</td>\" +",
+            "      \"</tr></table>\" +",
+            "      \"<table style='width:100%;border-collapse:collapse;margin-top:16px;'><tr>\" +",
+            "        \"<td style='vertical-align:bottom;padding-bottom:10px;padding-right:16px;'><div style='height:2px;background:#D50000;width:100%;'></div></td>\" +",
+            "        \"<td style='width:86px;text-align:right;vertical-align:bottom;'><img src='\" + qrUrl + \"' width='80' height='80' style='display:block;margin-left:auto;'/></td>\" +",
+            "      \"</tr></table>\" +",
+            "    \"</div>\" +",
+            "    \"<div class='ftr'>GWM Motor Expo Official Booth</div>\" +",
+            "  \"</body></html>\";",
+            "}",
+            "",
+            "function generateAndSaveReceiptPdf(billObj) {",
+            "  const dt = billObj.timestamp ? new Date(billObj.timestamp) : new Date();",
+            "  const dateFolder = Utilities.formatDate(dt, \"GMT+7\", \"yyyy-MM-dd\");",
+            "  const root = getOrCreateDriveFolder(null, RECEIPT_ROOT_FOLDER);",
+            "  const sub = getOrCreateDriveFolder(root, dateFolder);",
+            "  const billId = String(billObj.billId || (\"GWM-\" + Date.now()));",
+            "  const html1 = buildReceiptHtmlSrv(billObj, \"\");",
+            "  const pdfBlob = Utilities.newBlob(html1, \"text/html\", billId + \".html\").getAs(\"application/pdf\").setName(billId + \".pdf\");",
+            "  const file = sub.createFile(pdfBlob);",
+            "  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);",
+            "  const url = file.getUrl();",
+            "  try {",
+            "    const html2 = buildReceiptHtmlSrv(billObj, url);",
+            "    const pdfBlob2 = Utilities.newBlob(html2, \"text/html\", billId + \".html\").getAs(\"application/pdf\").setName(billId + \".pdf\");",
+            "    file.setContent(pdfBlob2.getBytes());",
+            "  } catch (e2) {}",
+            "  return url;",
+            "}",
+            "",
+            "// ==================== READ FUNCTIONS ====================",
+            "",
+            "function readSettings() {",
+            "  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_SETTINGS);",
+            "  const out = { paymentQrUrl: \"\", receiptLogoUrl: \"\" };",
+            "  if (!sh || sh.getLastRow() < 2) return out;",
+            "  const data = sh.getDataRange().getValues();",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    const k = String(data[r][0] || \"\").trim();",
+            "    const v = String(data[r][1] || \"\").trim();",
+            "    if (k) out[k] = v;",
+            "  }",
+            "  return out;",
+            "}",
+            "",
+            "function readProducts() {",
+            "  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);",
+            "  if (!sh || sh.getLastRow() < 2) return [];",
+            "  const data = sh.getDataRange().getValues();",
+            "  const info = getHeaderMap(sh);",
+            "  const out = [];",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    const row = data[r];",
+            "    const partCode = String(getCellByAliases(row, info.map, [\"PartCode\", \"Part_Code\", \"SKU\", \"Code\"], \"\")).trim();",
+            "    if (!partCode) continue;",
+            "    out.push({",
+            "      partCode: partCode,",
+            "      nameEN: String(getCellByAliases(row, info.map, [\"NameEN\", \"EnglishName\", \"Name\"], partCode)).trim(),",
+            "      nameTH: String(getCellByAliases(row, info.map, [\"NameTH\", \"ThaiName\"], \"\")).trim(),",
+            "      category: String(getCellByAliases(row, info.map, [\"Category\", \"Group\"], \"ทั่วไป\")).trim() || \"ทั่วไป\",",
+            "      price: Number(getCellByAliases(row, info.map, [\"Price\", \"SalePrice\", \"UnitPrice\"], 0)) || 0,",
+            "      stock: Number(getCellByAliases(row, info.map, [\"Stock\", \"Qty\", \"Quantity\", \"Balance\"], 0)) || 0,",
+            "      imageUrl: String(getCellByAliases(row, info.map, [\"ImageUrl\", \"Image\", \"Photo\"], \"\")).trim()",
+            "    });",
+            "  }",
+            "  return out;",
+            "}",
+            "",
+            "function readInbound() {",
+            "  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_INBOUND);",
+            "  if (!sh || sh.getLastRow() < 2) return [];",
+            "  const data = sh.getDataRange().getValues();",
+            "  const info = getHeaderMap(sh);",
+            "  const out = [];",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    const row = data[r];",
+            "    const partCode = String(getCellByAliases(row, info.map, [\"PartCode\", \"Part_Code\", \"SKU\"], \"\")).trim();",
+            "    if (!partCode) continue;",
+            "    out.push({",
+            "      timestamp: toIsoSafe(getCellByAliases(row, info.map, [\"Timestamp\", \"Date\", \"CreatedAt\"], \"\")),",
+            "      docRef: String(getCellByAliases(row, info.map, [\"DocRef\", \"BorrowingNumber\", \"BillOfBorrowingNumber\", \"Ref\"], \"-\")).trim(),",
+            "      partCode: partCode,",
+            "      nameEN: String(getCellByAliases(row, info.map, [\"NameEN\", \"EnglishName\", \"Name\"], partCode)).trim(),",
+            "      qty: Number(getCellByAliases(row, info.map, [\"Qty\", \"QtyAdded\", \"Quantity\", \"LendingQuantity\"], 0)) || 0",
+            "    });",
+            "  }",
+            "  return out.reverse();",
+            "}",
+            "",
+            "function readSales() {",
+            "  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_SALES);",
+            "  if (!sh || sh.getLastRow() < 2) return [];",
+            "  const data = sh.getDataRange().getValues();",
+            "  const info = getHeaderMap(sh);",
+            "  const out = [];",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    const row = data[r];",
+            "    const billId = String(getCellByAliases(row, info.map, [\"BillId\", \"OrderId\", \"ReceiptNo\", \"BillNo\"], \"\")).trim();",
+            "    if (!billId) continue;",
+            "    let items = [];",
+            "    const rawItems = getCellByAliases(row, info.map, [\"ItemsJSON\", \"Items\"], \"\");",
+            "    if (rawItems) { try { items = JSON.parse(String(rawItems)); } catch (e) { items = []; } }",
+            "    const statusRaw = String(getCellByAliases(row, info.map, [\"Status\"], \"COMPLETED\")).trim().toUpperCase();",
+            "    out.push({",
+            "      timestamp: toIsoSafe(getCellByAliases(row, info.map, [\"Timestamp\", \"Date\", \"CreatedAt\"], \"\")),",
+            "      billId: billId,",
+            "      items: Array.isArray(items) ? items : [],",
+            "      itemsSummary: String(getCellByAliases(row, info.map, [\"ItemsSummary\", \"Summary\"], \"\")).trim(),",
+            "      totalQty: Number(getCellByAliases(row, info.map, [\"TotalQty\", \"Qty\", \"Quantity\"], 0)) || 0,",
+            "      totalAmount: Number(getCellByAliases(row, info.map, [\"TotalAmount\", \"Total\", \"Amount\", \"GrandTotal\"], 0)) || 0,",
+            "      paymentMethod: String(getCellByAliases(row, info.map, [\"PaymentMethod\", \"Payment\"], \"-\")).trim(),",
+            "      status: statusRaw === \"VOID\" ? \"VOID\" : \"COMPLETED\",",
+            "      voidedAt: toIsoSafe(getCellByAliases(row, info.map, [\"VoidedAt\"], \"\")),",
+            "      voidReason: String(getCellByAliases(row, info.map, [\"VoidReason\"], \"\")).trim(),",
+            "      note: String(getCellByAliases(row, info.map, [\"Note\", \"Remark\"], \"\")).trim(),",
+            "      pdfUrl: String(getCellByAliases(row, info.map, [\"PdfUrl\", \"ReceiptPdfUrl\", \"ReceiptUrl\"], \"\")).trim()",
+            "    });",
+            "  }",
+            "  return out.reverse();",
+            "}",
+            "",
+            "function readCategories() {",
+            "  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CATEGORIES);",
+            "  const set = {};",
+            "  set[\"ทั่วไป\"] = true;",
+            "  if (sh && sh.getLastRow() >= 2) {",
+            "    const data = sh.getDataRange().getValues();",
+            "    for (let r = 1; r < data.length; r++) {",
+            "      const c = String(data[r][0] || \"\").trim();",
+            "      if (c) set[c] = true;",
+            "    }",
+            "  }",
+            "  readProducts().forEach(function(p) { if (p.category) set[p.category] = true; });",
+            "  return Object.keys(set);",
+            "}",
+            "",
+            "// ==================== WRITE HANDLERS ====================",
+            "",
+            "function handleSaveSettings(payload) {",
+            "  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_SETTINGS);",
+            "  const data = sh.getDataRange().getValues();",
+            "  const updates = payload.settings || {};",
+            "  Object.keys(updates).forEach(function(key) {",
+            "    const val = String(updates[key] || \"\").trim();",
+            "    let foundRow = -1;",
+            "    for (let r = 1; r < data.length; r++) {",
+            "      if (String(data[r][0] || \"\").trim() === key) { foundRow = r; break; }",
+            "    }",
+            "    if (foundRow !== -1) sh.getRange(foundRow + 1, 2).setValue(val);",
+            "    else sh.appendRow([key, val]);",
+            "  });",
+            "  return { status: \"ok\", settings: readSettings() };",
+            "}",
+            "",
+            "function handleRecordSale(payload) {",
+            "  const items = Array.isArray(payload.items) ? payload.items : [];",
+            "  if (!items.length) return { status: \"error\", message: \"No items in sale\" };",
+            "",
+            "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+            "  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);",
+            "  const prodInfo = getHeaderMap(prodSheet);",
+            "  const prodData = prodSheet.getDataRange().getValues();",
+            "  const colPart = findColIdx(prodInfo.map, [\"PartCode\", \"Part_Code\", \"SKU\"]);",
+            "  const colStock = findColIdx(prodInfo.map, [\"Stock\", \"Qty\", \"Quantity\"]);",
+            "",
+            "  items.forEach(function(item) {",
+            "    const code = String(item.partCode || \"\").trim();",
+            "    const qty = Number(item.qty) || 0;",
+            "    if (!code || qty <= 0) return;",
+            "    for (let r = 1; r < prodData.length; r++) {",
+            "      if (String(prodData[r][colPart] || \"\").trim() === code) {",
+            "        const newStock = Math.max(0, (Number(prodData[r][colStock]) || 0) - qty);",
+            "        prodData[r][colStock] = newStock;",
+            "        prodSheet.getRange(r + 1, colStock + 1).setValue(newStock);",
+            "        break;",
+            "      }",
+            "    }",
+            "  });",
+            "",
+            "  const billId = String(payload.billId || (\"GWM-\" + Date.now()));",
+            "  const nowIso = new Date().toISOString();",
+            "  const summary = items.map(function(i) { return (i.nameEN || i.partCode) + \" x\" + i.qty; }).join(\", \");",
+            "  const billObj = {",
+            "    timestamp: nowIso,",
+            "    billId: billId,",
+            "    items: items,",
+            "    totalQty: Number(payload.totalQty) || 0,",
+            "    totalAmount: Number(payload.totalAmount) || 0,",
+            "    paymentMethod: String(payload.paymentMethod || \"-\")",
+            "  };",
+            "",
+            "  let pdfUrl = \"\";",
+            "  let pdfError = \"\";",
+            "  try {",
+            "    pdfUrl = generateAndSaveReceiptPdf(billObj);",
+            "  } catch (ePdf) {",
+            "    pdfError = String(ePdf);",
+            "  }",
+            "",
+            "  const salesSheet = ss.getSheetByName(SHEET_SALES);",
+            "  const salesSpecs = [",
+            "    { key: \"timestamp\", name: \"Timestamp\", aliases: [\"Timestamp\", \"Date\"] },",
+            "    { key: \"billId\", name: \"BillId\", aliases: [\"BillId\", \"OrderId\", \"ReceiptNo\"] },",
+            "    { key: \"itemsJSON\", name: \"ItemsJSON\", aliases: [\"ItemsJSON\", \"Items\"] },",
+            "    { key: \"itemsSummary\", name: \"ItemsSummary\", aliases: [\"ItemsSummary\"] },",
+            "    { key: \"totalQty\", name: \"TotalQty\", aliases: [\"TotalQty\"] },",
+            "    { key: \"totalAmount\", name: \"TotalAmount\", aliases: [\"TotalAmount\", \"Total\"] },",
+            "    { key: \"paymentMethod\", name: \"PaymentMethod\", aliases: [\"PaymentMethod\", \"Payment\"] },",
+            "    { key: \"status\", name: \"Status\", aliases: [\"Status\"] },",
+            "    { key: \"voidedAt\", name: \"VoidedAt\", aliases: [\"VoidedAt\"] },",
+            "    { key: \"voidReason\", name: \"VoidReason\", aliases: [\"VoidReason\"] },",
+            "    { key: \"note\", name: \"Note\", aliases: [\"Note\"] },",
+            "    { key: \"pdfUrl\", name: \"PdfUrl\", aliases: [\"PdfUrl\", \"ReceiptPdfUrl\", \"ReceiptUrl\"] }",
+            "  ];",
+            "",
+            "  appendMappedRow(salesSheet, salesSpecs, {",
+            "    timestamp: nowIso,",
+            "    billId: billId,",
+            "    itemsJSON: JSON.stringify(items),",
+            "    itemsSummary: summary,",
+            "    totalQty: billObj.totalQty,",
+            "    totalAmount: billObj.totalAmount,",
+            "    paymentMethod: billObj.paymentMethod,",
+            "    status: \"COMPLETED\",",
+            "    voidedAt: \"\",",
+            "    voidReason: \"\",",
+            "    note: String(payload.note || \"\"),",
+            "    pdfUrl: pdfUrl",
+            "  });",
+            "",
+            "  return { status: \"ok\", billId: billId, pdfUrl: pdfUrl, pdfError: pdfError, products: readProducts(), sales: readSales() };",
+            "}",
+            "",
+            "function handleGenerateReceiptPdf(payload) {",
+            "  const billId = String(payload.billId || \"\").trim();",
+            "  if (!billId) return { status: \"error\", message: \"Missing billId\" };",
+            "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+            "  const salesSheet = ss.getSheetByName(SHEET_SALES);",
+            "  const salesInfo = ensureColumns(salesSheet, [{ key: \"pdfUrl\", name: \"PdfUrl\", aliases: [\"PdfUrl\", \"ReceiptPdfUrl\", \"ReceiptUrl\"] }]);",
+            "  const data = salesSheet.getDataRange().getValues();",
+            "  const colBill = findColIdx(salesInfo.map, [\"BillId\", \"OrderId\", \"ReceiptNo\", \"BillNo\"]);",
+            "  const colPdf = findColIdx(salesInfo.map, [\"PdfUrl\", \"ReceiptPdfUrl\", \"ReceiptUrl\"]);",
+            "",
+            "  let targetRow = -1;",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    if (String(data[r][colBill] || \"\").trim() === billId) { targetRow = r; break; }",
+            "  }",
+            "  if (targetRow === -1) return { status: \"error\", message: \"ไม่พบเลขที่บิล: \" + billId };",
+            "",
+            "  const row = data[targetRow];",
+            "  let items = [];",
+            "  const rawItems = getCellByAliases(row, salesInfo.map, [\"ItemsJSON\", \"Items\"], \"\");",
+            "  if (rawItems) { try { items = JSON.parse(String(rawItems)); } catch (e) { items = []; } }",
+            "  const billObj = {",
+            "    timestamp: toIsoSafe(getCellByAliases(row, salesInfo.map, [\"Timestamp\", \"Date\"], \"\")),",
+            "    billId: billId,",
+            "    items: Array.isArray(items) ? items : [],",
+            "    totalQty: Number(getCellByAliases(row, salesInfo.map, [\"TotalQty\", \"Qty\"], 0)) || 0,",
+            "    totalAmount: Number(getCellByAliases(row, salesInfo.map, [\"TotalAmount\", \"Total\"], 0)) || 0,",
+            "    paymentMethod: String(getCellByAliases(row, salesInfo.map, [\"PaymentMethod\", \"Payment\"], \"-\")).trim()",
+            "  };",
+            "",
+            "  const pdfUrl = generateAndSaveReceiptPdf(billObj);",
+            "  salesSheet.getRange(targetRow + 1, colPdf + 1).setValue(pdfUrl);",
+            "  return { status: \"ok\", billId: billId, pdfUrl: pdfUrl, sales: readSales() };",
+            "}",
+            "",
+            "function handleVoidSale(payload) {",
+            "  const billId = String(payload.billId || \"\").trim();",
+            "  const reason = String(payload.reason || \"\").trim();",
+            "  if (!billId) return { status: \"error\", message: \"Missing billId\" };",
+            "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+            "  const salesSheet = ss.getSheetByName(SHEET_SALES);",
+            "  const salesInfo = ensureColumns(salesSheet, [",
+            "    { key: \"status\", name: \"Status\", aliases: [\"Status\"] },",
+            "    { key: \"voidedAt\", name: \"VoidedAt\", aliases: [\"VoidedAt\"] },",
+            "    { key: \"voidReason\", name: \"VoidReason\", aliases: [\"VoidReason\"] }",
+            "  ]);",
+            "  const salesData = salesSheet.getDataRange().getValues();",
+            "  const colBill = findColIdx(salesInfo.map, [\"BillId\", \"OrderId\", \"ReceiptNo\", \"BillNo\"]);",
+            "  const colItems = findColIdx(salesInfo.map, [\"ItemsJSON\", \"Items\"]);",
+            "  const colStatus = findColIdx(salesInfo.map, [\"Status\"]);",
+            "  const colVoidedAt = findColIdx(salesInfo.map, [\"VoidedAt\"]);",
+            "  const colVoidReason = findColIdx(salesInfo.map, [\"VoidReason\"]);",
+            "",
+            "  let targetRow = -1;",
+            "  for (let r = 1; r < salesData.length; r++) {",
+            "    if (String(salesData[r][colBill] || \"\").trim() === billId) { targetRow = r; break; }",
+            "  }",
+            "  if (targetRow === -1) return { status: \"error\", message: \"ไม่พบเลขที่บิล: \" + billId };",
+            "  if (String(salesData[targetRow][colStatus] || \"\").trim().toUpperCase() === \"VOID\") {",
+            "    return { status: \"error\", message: \"บิลนี้ถูกยกเลิกไปแล้ว\" };",
+            "  }",
+            "",
+            "  salesSheet.getRange(targetRow + 1, colStatus + 1).setValue(\"VOID\");",
+            "  salesSheet.getRange(targetRow + 1, colVoidedAt + 1).setValue(new Date().toISOString());",
+            "  if (colVoidReason !== -1) salesSheet.getRange(targetRow + 1, colVoidReason + 1).setValue(reason);",
+            "",
+            "  let items = [];",
+            "  if (colItems !== -1 && salesData[targetRow][colItems]) {",
+            "    try { items = JSON.parse(String(salesData[targetRow][colItems])); } catch (e) { items = []; }",
+            "  }",
+            "  if (Array.isArray(items) && items.length > 0) {",
+            "    const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);",
+            "    const prodInfo = getHeaderMap(prodSheet);",
+            "    const prodData = prodSheet.getDataRange().getValues();",
+            "    const colPart = findColIdx(prodInfo.map, [\"PartCode\", \"Part_Code\", \"SKU\"]);",
+            "    const colStock = findColIdx(prodInfo.map, [\"Stock\", \"Qty\", \"Quantity\"]);",
+            "    items.forEach(function(item) {",
+            "      const code = String(item.partCode || \"\").trim();",
+            "      const qty = Number(item.qty) || 0;",
+            "      if (!code || qty <= 0) return;",
+            "      for (let r = 1; r < prodData.length; r++) {",
+            "        if (String(prodData[r][colPart] || \"\").trim() === code) {",
+            "          const newStock = (Number(prodData[r][colStock]) || 0) + qty;",
+            "          prodData[r][colStock] = newStock;",
+            "          prodSheet.getRange(r + 1, colStock + 1).setValue(newStock);",
+            "          break;",
+            "        }",
+            "      }",
+            "    });",
+            "  }",
+            "  return { status: \"ok\", billId: billId, products: readProducts(), sales: readSales() };",
+            "}",
+            "",
+            "function handleRecordInbound(payload) {",
+            "  const items = Array.isArray(payload.items) ? payload.items : [];",
+            "  if (!items.length) return { status: \"error\", message: \"No inbound items\" };",
+            "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+            "  const inbSheet = ss.getSheetByName(SHEET_INBOUND);",
+            "  const prodSheet = ss.getSheetByName(SHEET_PRODUCTS);",
+            "  const nowIso = new Date().toISOString();",
+            "  const inbSpecs = [",
+            "    { key: \"timestamp\", name: \"Timestamp\", aliases: [\"Timestamp\", \"Date\"] },",
+            "    { key: \"docRef\", name: \"DocRef\", aliases: [\"DocRef\", \"BorrowingNumber\", \"BillOfBorrowingNumber\"] },",
+            "    { key: \"partCode\", name: \"PartCode\", aliases: [\"PartCode\"] },",
+            "    { key: \"nameEN\", name: \"NameEN\", aliases: [\"NameEN\", \"EnglishName\"] },",
+            "    { key: \"qty\", name: \"Qty\", aliases: [\"Qty\", \"QtyAdded\", \"Quantity\"] }",
+            "  ];",
+            "  const prodSpecs = [",
+            "    { key: \"partCode\", name: \"PartCode\", aliases: [\"PartCode\"] },",
+            "    { key: \"nameEN\", name: \"NameEN\", aliases: [\"NameEN\"] },",
+            "    { key: \"nameTH\", name: \"NameTH\", aliases: [\"NameTH\"] },",
+            "    { key: \"category\", name: \"Category\", aliases: [\"Category\"] },",
+            "    { key: \"price\", name: \"Price\", aliases: [\"Price\"] },",
+            "    { key: \"stock\", name: \"Stock\", aliases: [\"Stock\"] },",
+            "    { key: \"imageUrl\", name: \"ImageUrl\", aliases: [\"ImageUrl\"] }",
+            "  ];",
+            "  const prodInfo = ensureColumns(prodSheet, prodSpecs);",
+            "  const prodData = prodSheet.getDataRange().getValues();",
+            "  const colPart = findColIdx(prodInfo.map, [\"PartCode\"]);",
+            "  const colNameEN = findColIdx(prodInfo.map, [\"NameEN\"]);",
+            "  const colStock = findColIdx(prodInfo.map, [\"Stock\"]);",
+            "",
+            "  items.forEach(function(item) {",
+            "    const code = String(item.partCode || \"\").trim();",
+            "    const nameEN = String(item.nameEN || code).trim();",
+            "    const docRef = String(item.docRef || \"D365-INBOUND\").trim();",
+            "    const qty = Number(item.qty) || 0;",
+            "    if (!code || qty <= 0) return;",
+            "    appendMappedRow(inbSheet, inbSpecs, { timestamp: nowIso, docRef: docRef, partCode: code, nameEN: nameEN, qty: qty });",
+            "    let foundRow = -1;",
+            "    for (let r = 1; r < prodData.length; r++) {",
+            "      if (String(prodData[r][colPart] || \"\").trim() === code) { foundRow = r; break; }",
+            "    }",
+            "    if (foundRow !== -1) {",
+            "      const newStock = (Number(prodData[foundRow][colStock]) || 0) + qty;",
+            "      prodData[foundRow][colStock] = newStock;",
+            "      prodSheet.getRange(foundRow + 1, colStock + 1).setValue(newStock);",
+            "      if (nameEN && nameEN !== code) prodSheet.getRange(foundRow + 1, colNameEN + 1).setValue(nameEN);",
+            "    } else {",
+            "      appendMappedRow(prodSheet, prodSpecs, { partCode: code, nameEN: nameEN, nameTH: \"\", category: \"ทั่วไป\", price: 0, stock: qty, imageUrl: \"\" });",
+            "      prodData.push([code, nameEN, \"\", \"ทั่วไป\", 0, qty, \"\"]);",
+            "    }",
+            "  });",
+            "  return { status: \"ok\", products: readProducts(), inbound: readInbound() };",
+            "}",
+            "",
+            "function handleUpdateProductNamesOnly(payload) {",
+            "  const items = Array.isArray(payload.items) ? payload.items : [];",
+            "  const prodSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);",
+            "  const prodInfo = getHeaderMap(prodSheet);",
+            "  const prodData = prodSheet.getDataRange().getValues();",
+            "  const colPart = findColIdx(prodInfo.map, [\"PartCode\"]);",
+            "  const colNameEN = findColIdx(prodInfo.map, [\"NameEN\"]);",
+            "  let updated = 0;",
+            "  items.forEach(function(item) {",
+            "    const code = String(item.partCode || \"\").trim();",
+            "    const nameEN = String(item.nameEN || \"\").trim();",
+            "    if (!code || !nameEN) return;",
+            "    for (let r = 1; r < prodData.length; r++) {",
+            "      if (String(prodData[r][colPart] || \"\").trim() === code) {",
+            "        prodSheet.getRange(r + 1, colNameEN + 1).setValue(nameEN);",
+            "        updated++;",
+            "        break;",
+            "      }",
+            "    }",
+            "  });",
+            "  return { status: \"ok\", updated: updated, products: readProducts() };",
+            "}",
+            "",
+            "function handleSaveProduct(payload) {",
+            "  const p = payload.product || {};",
+            "  const code = String(p.partCode || \"\").trim();",
+            "  if (!code) return { status: \"error\", message: \"Missing PartCode\" };",
+            "  const prodSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);",
+            "  const prodSpecs = [",
+            "    { key: \"partCode\", name: \"PartCode\", aliases: [\"PartCode\"] },",
+            "    { key: \"nameEN\", name: \"NameEN\", aliases: [\"NameEN\"] },",
+            "    { key: \"nameTH\", name: \"NameTH\", aliases: [\"NameTH\"] },",
+            "    { key: \"category\", name: \"Category\", aliases: [\"Category\"] },",
+            "    { key: \"price\", name: \"Price\", aliases: [\"Price\"] },",
+            "    { key: \"stock\", name: \"Stock\", aliases: [\"Stock\"] },",
+            "    { key: \"imageUrl\", name: \"ImageUrl\", aliases: [\"ImageUrl\"] }",
+            "  ];",
+            "  const info = ensureColumns(prodSheet, prodSpecs);",
+            "  const data = prodSheet.getDataRange().getValues();",
+            "  const colPart = findColIdx(info.map, [\"PartCode\"]);",
+            "  let targetRow = -1;",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    if (String(data[r][colPart] || \"\").trim() === code) { targetRow = r; break; }",
+            "  }",
+            "  const rowObj = {",
+            "    partCode: code, nameEN: String(p.nameEN || code).trim(), nameTH: String(p.nameTH || \"\").trim(),",
+            "    category: String(p.category || \"ทั่วไป\").trim() || \"ทั่วไป\", price: Number(p.price) || 0,",
+            "    stock: Number(p.stock) || 0, imageUrl: String(p.imageUrl || \"\").trim()",
+            "  };",
+            "  if (targetRow !== -1) {",
+            "    prodSpecs.forEach(function(spec) {",
+            "      const idx = findColIdx(info.map, spec.aliases);",
+            "      if (idx !== -1) prodSheet.getRange(targetRow + 1, idx + 1).setValue(rowObj[spec.key]);",
+            "    });",
+            "  } else {",
+            "    appendMappedRow(prodSheet, prodSpecs, rowObj);",
+            "  }",
+            "  return { status: \"ok\", products: readProducts(), categories: readCategories() };",
+            "}",
+            "",
+            "function handleAdjustStock(payload) {",
+            "  const code = String(payload.partCode || \"\").trim();",
+            "  const delta = Number(payload.delta) || 0;",
+            "  if (!code || delta === 0) return { status: \"error\", message: \"Invalid stock adjustment\" };",
+            "  const prodSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);",
+            "  const info = getHeaderMap(prodSheet);",
+            "  const data = prodSheet.getDataRange().getValues();",
+            "  const colPart = findColIdx(info.map, [\"PartCode\"]);",
+            "  const colStock = findColIdx(info.map, [\"Stock\"]);",
+            "  for (let r = 1; r < data.length; r++) {",
+            "    if (String(data[r][colPart] || \"\").trim() === code) {",
+            "      prodSheet.getRange(r + 1, colStock + 1).setValue(Math.max(0, (Number(data[r][colStock]) || 0) + delta));",
+            "      break;",
+            "    }",
+            "  }",
+            "  return { status: \"ok\", products: readProducts() };",
+            "}",
+            "",
+            "function handleSaveCategories(payload) {",
+            "  const list = Array.isArray(payload.categories) ? payload.categories : [\"ทั่วไป\"];",
+            "  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CATEGORIES);",
+            "  sh.clearContents();",
+            "  sh.getRange(1, 1).setValue(\"CategoryName\");",
+            "  const clean = [];",
+            "  const seen = {};",
+            "  list.forEach(function(c) {",
+            "    const s = String(c || \"\").trim();",
+            "    if (s && !seen[s]) { seen[s] = true; clean.push([s]); }",
+            "  });",
+            "  if (!seen[\"ทั่วไป\"]) clean.unshift([\"ทั่วไป\"]);",
+            "  if (clean.length) sh.getRange(2, 1, clean.length, 1).setValues(clean);",
+            "  return { status: \"ok\", categories: readCategories() };",
+            "}",
+            "",
+            "function handleRenameCategory(payload) {",
+            "  const oldName = String(payload.oldName || \"\").trim();",
+            "  const newName = String(payload.newName || \"\").trim();",
+            "  if (!oldName || !newName || oldName === newName) return { status: \"error\", message: \"Invalid category name\" };",
+            "  const prodSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);",
+            "  const info = getHeaderMap(prodSheet);",
+            "  const data = prodSheet.getDataRange().getValues();",
+            "  const colCat = findColIdx(info.map, [\"Category\"]);",
+            "  if (colCat !== -1) {",
+            "    for (let r = 1; r < data.length; r++) {",
+            "      if (String(data[r][colCat] || \"\").trim() === oldName) prodSheet.getRange(r + 1, colCat + 1).setValue(newName);",
+            "    }",
+            "  }",
+            "  handleSaveCategories({ categories: readCategories().map(function(c) { return c === oldName ? newName : c; }) });",
+            "  return { status: \"ok\", products: readProducts(), categories: readCategories() };",
+            "}",
+            "",
+            "function handleDeleteCategory(payload) {",
+            "  const name = String(payload.name || \"\").trim();",
+            "  if (!name || name === \"ทั่วไป\") return { status: \"error\", message: \"ไม่สามารถลบหมวดหมู่ทั่วไปได้\" };",
+            "  const prodSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);",
+            "  const info = getHeaderMap(prodSheet);",
+            "  const data = prodSheet.getDataRange().getValues();",
+            "  const colCat = findColIdx(info.map, [\"Category\"]);",
+            "  if (colCat !== -1) {",
+            "    for (let r = 1; r < data.length; r++) {",
+            "      if (String(data[r][colCat] || \"\").trim() === name) prodSheet.getRange(r + 1, colCat + 1).setValue(\"ทั่วไป\");",
+            "    }",
+            "  }",
+            "  handleSaveCategories({ categories: readCategories().filter(function(c) { return c !== name; }) });",
+            "  return { status: \"ok\", products: readProducts(), categories: readCategories() };",
+            "}"
+        ].join("\n");
+
+        // =========================================================================
+        // 3. UTILITIES (SAFE DATE, IMAGE URL, TOAST, ESCAPE, RECEIPT HTML)
         // =========================================================================
         function escapeHtml(str) {
             return String(str ?? "")
@@ -1477,17 +1717,20 @@ function handleDeleteCategory(payload) {
         function formatThaiDateTime(val) {
             if (val === null || val === undefined || val === "") return "-";
             const str = String(val).trim();
-            // ป้องกันการนำตัวเลขสต็อก/จำนวนธรรมดามาแปลงเป็นวันที่
             if (/^\d{1,6}(\.\d+)?$/.test(str)) return "-";
             const d = new Date(str);
             if (isNaN(d.getTime()) || d.getFullYear() < 2020) return "-";
             return d.toLocaleString("th-TH", {
-                day: "2-digit",
-                month: "short",
-                year: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit"
+                day: "2-digit", month: "short", year: "2-digit",
+                hour: "2-digit", minute: "2-digit"
             });
+        }
+
+        function formatReceiptDate(val) {
+            const d = val ? new Date(val) : new Date();
+            if (isNaN(d.getTime())) return "-";
+            const pad = n => String(n).padStart(2, "0");
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
         function convertDriveUrl(url) {
@@ -1502,11 +1745,108 @@ function handleDeleteCategory(payload) {
             ];
             for (const regex of patterns) {
                 const m = raw.match(regex);
-                if (m && m[1]) {
-                    return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`;
-                }
+                if (m && m[1]) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`;
             }
             return raw;
+        }
+
+        function getQrImageUrl(dataStr, size = 200) {
+            return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&color=990000&data=${encodeURIComponent(dataStr)}`;
+        }
+
+        function formatPdfPermissionErrorHtml(errMsg) {
+            const msg = String(errMsg || "");
+            if (/permission|DriveApp|auth\/drive/i.test(msg)) {
+                return `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs text-left space-y-1">
+                    <p class="font-bold text-rose-700">ยังไม่ได้กดอนุญาตสิทธิ์ Google Drive ใน Apps Script</p>
+                    <p>วิธีแก้: เปิด Apps Script → เลือกฟังก์ชัน <code class="px-1 py-0.5 rounded bg-white border border-amber-300 font-mono">authorizeDrivePermission</code> → กด <strong>Run (▶)</strong> 1 ครั้งเพื่ออนุญาตสิทธิ์ จากนั้นกด <strong>Deploy &gt; New version</strong></p>
+                </div>`;
+            }
+            return `<div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] text-center">
+                ${msg ? `สร้าง PDF บน Drive ไม่สำเร็จ: ${escapeHtml(msg)}` : "ยังไม่ได้เชื่อมต่อสิทธิ์ Google Drive (สามารถกด 'ดูตัวอย่าง / พิมพ์บิล' ด้านล่างได้ทันที)"}
+            </div>`;
+        }
+
+        function buildReceiptHtmlClient(sale) {
+            const items = Array.isArray(sale.items) ? sale.items : [];
+            const totalQty = Number(sale.totalQty) || items.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+            const totalAmt = Number(sale.totalAmount) || 0;
+            const compact = items.length >= 10;
+            const rowFont = compact ? "10.5px" : "11.5px";
+            const rowPad = compact ? "3px 5px" : "4px 7px";
+            const qrTarget = sale.pdfUrl || ("GWM-RECEIPT:" + sale.billId);
+            const qrImg = getQrImageUrl(qrTarget, 160);
+            const customLogo = convertDriveUrl(state.receiptLogoUrl);
+            const logoHtml = customLogo
+                ? `<img src="${escapeHtml(customLogo)}" alt="GWM Logo" style="height:34px;max-width:200px;object-fit:contain;display:inline-block;" onerror="this.outerHTML='${GWM_2025_WHITE_LOGO_SVG.replace(/'/g, "&#39;")}'">`
+                : GWM_2025_WHITE_LOGO_SVG;
+
+            const rowsHtml = items.map((it, idx) => {
+                const qty = Number(it.qty) || 0;
+                const price = Number(it.price) || 0;
+                const sub = qty * price;
+                const label = escapeHtml(it.nameEN || it.partCode || "-") + (it.partCode ? ` (${escapeHtml(it.partCode)})` : "");
+                return `<tr>
+                    <td style="text-align:center;border:1px solid #D50000;padding:${rowPad};">${idx + 1}</td>
+                    <td style="border:1px solid #D50000;padding:${rowPad};">${label}</td>
+                    <td style="text-align:center;border:1px solid #D50000;padding:${rowPad};white-space:nowrap;">${qty} ชิ้น x ฿${price.toLocaleString("en-US")}</td>
+                    <td style="text-align:right;border:1px solid #D50000;padding:${rowPad};white-space:nowrap;font-weight:700;">฿${sub.toLocaleString("en-US")}</td>
+                </tr>`;
+            }).join("");
+
+            return `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">
+            <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+            <style>
+                @page{size:A4 portrait;margin:0;}
+                body{margin:0;padding:0;font-family:'Prompt','Sarabun',sans-serif;color:#111;background:#fff;}
+                .hdr{background:#D50000;color:#fff;text-align:center;padding:18px 20px 24px 20px;border-bottom-left-radius:50% 22px;border-bottom-right-radius:50% 22px;}
+                .wrap{padding:14px 20px 18px 20px;}
+                .tbl{width:100%;border-collapse:collapse;font-size:${rowFont};margin-top:8px;}
+                .tbl th{background:#D50000;color:#fff;border:1px solid #D50000;padding:5px 6px;font-size:10.5px;}
+                .net-bar{display:inline-block;background:#D50000;color:#fff;padding:7px 18px;font-size:15px;font-weight:700;transform:skewX(-12deg);box-shadow:0 3px 6px rgba(0,0,0,0.18);}
+                .net-bar span{display:inline-block;transform:skewX(12deg);}
+                .ftr{background:#D50000;color:#fff;text-align:center;padding:9px;font-size:11px;font-weight:600;margin-top:16px;}
+            </style></head><body>
+                <div class="hdr">
+                    <div style="margin-bottom:6px;">${logoHtml}</div>
+                    <div style="font-size:18px;font-weight:800;letter-spacing:0.5px;">DIGITAL CASH RECEIPT</div>
+                    <div style="font-size:15px;font-weight:700;margin-top:1px;">บิลเงินสดดิจิทัล</div>
+                    <div style="font-size:11px;margin-top:3px;opacity:0.95;">GWM Merchandise - Motor Expo</div>
+                </div>
+                <div class="wrap">
+                    <table style="width:100%;border-collapse:collapse;font-size:11px;"><tr>
+                        <td style="vertical-align:top;line-height:1.55;">
+                            <div><strong>เลขที่บิล:</strong> ${escapeHtml(sale.billId)}</div>
+                            <div><strong>ชำระโดย:</strong> ${escapeHtml(sale.paymentMethod || "-")}</div>
+                        </td>
+                        <td style="text-align:right;vertical-align:top;line-height:1.55;">
+                            <div><strong>วันที่:</strong> ${escapeHtml(formatReceiptDate(sale.timestamp))}</div>
+                        </td>
+                    </tr></table>
+                    <table class="tbl">
+                        <thead><tr>
+                            <th style="width:30px;text-align:center;">ID</th>
+                            <th style="text-align:left;">Item</th>
+                            <th style="width:105px;text-align:center;">Qty</th>
+                            <th style="width:78px;text-align:right;">Amount</th>
+                        </tr></thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                    <table style="width:100%;border-collapse:collapse;margin-top:10px;"><tr>
+                        <td style="width:48%;"></td>
+                        <td style="width:52%;text-align:right;font-size:12px;line-height:1.7;">
+                            <div><span style="display:inline-block;width:78px;text-align:left;">จำนวนชิ้น</span><strong style="display:inline-block;width:85px;text-align:right;">${totalQty} ชิ้น</strong></div>
+                            <div><span style="display:inline-block;width:78px;text-align:left;">รวมเงิน</span><strong style="display:inline-block;width:85px;text-align:right;">฿${totalAmt.toLocaleString("en-US")}</strong></div>
+                            <div style="margin-top:10px;"><div class="net-bar"><span>ยอดสุทธิ &nbsp;&nbsp; ฿${totalAmt.toLocaleString("en-US")}</span></div></div>
+                        </td>
+                    </tr></table>
+                    <table style="width:100%;border-collapse:collapse;margin-top:16px;"><tr>
+                        <td style="vertical-align:bottom;padding-bottom:10px;padding-right:14px;"><div style="height:2px;background:#D50000;width:100%;"></div></td>
+                        <td style="width:82px;text-align:right;vertical-align:bottom;"><img src="${qrImg}" width="76" height="76" style="display:block;margin-left:auto;"/></td>
+                    </tr></table>
+                </div>
+                <div class="ftr">GWM Motor Expo Official Booth</div>
+            </body></html>`;
         }
 
         function showToast(message, type = "info") {
@@ -1557,6 +1897,8 @@ function handleDeleteCategory(payload) {
                 localStorage.setItem(STORAGE_PREFIX + "sales", JSON.stringify(state.sales));
                 localStorage.setItem(STORAGE_PREFIX + "inbound", JSON.stringify(state.inbound));
                 localStorage.setItem(STORAGE_PREFIX + "categories", JSON.stringify(state.categories));
+                localStorage.setItem(STORAGE_PREFIX + "payment_qr_url", state.paymentQrUrl || "");
+                localStorage.setItem(STORAGE_PREFIX + "receipt_logo_url", state.receiptLogoUrl || "");
             } catch (e) {}
         }
 
@@ -1583,16 +1925,11 @@ function handleDeleteCategory(payload) {
                 const res = await fetch(url, { ...options, signal: controller.signal });
                 clearTimeout(timer);
                 const text = await res.text();
-                try {
-                    return JSON.parse(text);
-                } catch (e) {
-                    throw new Error("Invalid JSON response from Google Apps Script");
-                }
+                try { return JSON.parse(text); }
+                catch (e) { throw new Error("Invalid JSON response from Google Apps Script"); }
             } catch (err) {
                 clearTimeout(timer);
-                if (err.name === "AbortError") {
-                    throw new Error("การเชื่อมต่อใช้เวลานานเกิน 25 วินาที (Timeout)");
-                }
+                if (err.name === "AbortError") throw new Error("การเชื่อมต่อใช้เวลานานเกิน 25 วินาที (Timeout)");
                 throw err;
             }
         }
@@ -1604,19 +1941,20 @@ function handleDeleteCategory(payload) {
 
             try {
                 const sep = state.gasUrl.includes("?") ? "&" : "?";
-                const data = await fetchWithTimeout(`${state.gasUrl}${sep}action=getAll&t=${Date.now()}`, {
-                    method: "GET"
-                });
-
-                if (data.status === "error") {
-                    throw new Error(data.message || "Apps Script Error");
-                }
+                const data = await fetchWithTimeout(`${state.gasUrl}${sep}action=getAll&t=${Date.now()}`, { method: "GET" });
+                if (data.status === "error") throw new Error(data.message || "Apps Script Error");
 
                 if (Array.isArray(data.products)) state.products = data.products;
                 if (Array.isArray(data.sales)) state.sales = data.sales;
                 if (Array.isArray(data.inbound)) state.inbound = data.inbound;
-                if (Array.isArray(data.categories) && data.categories.length) {
-                    state.categories = data.categories;
+                if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
+                if (data.settings && typeof data.settings.paymentQrUrl === "string") {
+                    state.paymentQrUrl = data.settings.paymentQrUrl;
+                    syncPaymentQrAdminUi();
+                }
+                if (data.settings && typeof data.settings.receiptLogoUrl === "string") {
+                    state.receiptLogoUrl = data.settings.receiptLogoUrl;
+                    syncReceiptLogoAdminUi();
                 }
 
                 document.getElementById("scriptErrorBanner").classList.add("hidden");
@@ -1631,7 +1969,7 @@ function handleDeleteCategory(payload) {
                 setSyncStatus("error", "ซิงก์ไม่สำเร็จ");
                 document.getElementById("scriptErrorBanner").classList.remove("hidden");
                 document.getElementById("scriptErrorDesc").textContent =
-                    `รายละเอียด: ${err.message} — กรุณาอัปเดตโค้ด Code.gs v4.2 ในแท็บ 4 แล้วกด Deploy > Manage deployments > New version`;
+                    `รายละเอียด: ${err.message} — กรุณาอัปเดตโค้ด Code.gs v4.4 ในแท็บ 4 แล้วกด Run authorizeDrivePermission และ Deploy > New version`;
                 if (showSuccessToast) showToast("เชื่อมต่อไม่สำเร็จ: " + err.message, "error");
             } finally {
                 state.isSyncing = false;
@@ -1646,13 +1984,20 @@ function handleDeleteCategory(payload) {
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(payload)
                 });
-                if (data.status === "error") {
-                    throw new Error(data.message || "Apps Script returned error");
-                }
+                if (data.status === "error") throw new Error(data.message || "Apps Script returned error");
+
                 if (Array.isArray(data.products)) state.products = data.products;
                 if (Array.isArray(data.sales)) state.sales = data.sales;
                 if (Array.isArray(data.inbound)) state.inbound = data.inbound;
                 if (Array.isArray(data.categories)) state.categories = data.categories;
+                if (data.settings && typeof data.settings.paymentQrUrl === "string") {
+                    state.paymentQrUrl = data.settings.paymentQrUrl;
+                    syncPaymentQrAdminUi();
+                }
+                if (data.settings && typeof data.settings.receiptLogoUrl === "string") {
+                    state.receiptLogoUrl = data.settings.receiptLogoUrl;
+                    syncReceiptLogoAdminUi();
+                }
 
                 saveCacheToLocal();
                 renderAllViews();
@@ -1698,6 +2043,10 @@ function handleDeleteCategory(payload) {
             });
             if (tab === "reports") renderReports();
             if (tab === "inventory") renderAdminInventory();
+            if (tab === "setup") {
+                syncPaymentQrAdminUi();
+                syncReceiptLogoAdminUi();
+            }
         }
 
         function openSetupTab() {
@@ -1715,7 +2064,7 @@ function handleDeleteCategory(payload) {
         }
 
         // =========================================================================
-        // 6. POS VIEW (5-COLUMN GRID, CART, CHECKOUT, QR SCANNER)
+        // 6. POS VIEW (5-COLUMN GRID, CART, CHECKOUT + TRANSFER QR, QR SCANNER)
         // =========================================================================
         function renderCategoryControls() {
             const allCats = ["ทั้งหมด", ...state.categories];
@@ -1896,6 +2245,7 @@ function handleDeleteCategory(payload) {
             if (!state.cart.length) return;
             state.selectedPaymentMethod = "";
             document.getElementById("checkoutNoteInput").value = "";
+            document.getElementById("checkoutTransferQrBox").classList.add("hidden");
             document.querySelectorAll(".pay-method-btn").forEach(b => {
                 b.className = "pay-method-btn p-3 rounded-xl border-2 border-slate-200 text-left hover:border-slate-400 transition";
             });
@@ -1919,8 +2269,38 @@ function handleDeleteCategory(payload) {
             const btnC = document.getElementById("payBtnCard");
             const activeCls = "pay-method-btn p-3 rounded-xl border-2 border-slate-900 bg-slate-50 text-left transition";
             const normalCls = "pay-method-btn p-3 rounded-xl border-2 border-slate-200 text-left hover:border-slate-400 transition";
-            btnT.className = method.includes("โอน") ? activeCls : normalCls;
+            const isTransfer = method.includes("โอน");
+            btnT.className = isTransfer ? activeCls : normalCls;
             btnC.className = method.includes("บัตร") ? activeCls : normalCls;
+
+            const qrBox = document.getElementById("checkoutTransferQrBox");
+            if (isTransfer) {
+                renderCheckoutTransferQr();
+                qrBox.classList.remove("hidden");
+            } else {
+                qrBox.classList.add("hidden");
+            }
+        }
+
+        function renderCheckoutTransferQr() {
+            const totalAmt = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
+            const qrImgUrl = convertDriveUrl(state.paymentQrUrl);
+            const content = document.getElementById("checkoutTransferQrContent");
+
+            if (qrImgUrl) {
+                content.innerHTML = `
+                    <p class="text-xs font-semibold text-slate-700">สแกน QR Code เพื่อโอนเงิน</p>
+                    <div class="bg-white p-2 rounded-xl border border-slate-200 inline-block shadow-xs">
+                        <img src="${escapeHtml(qrImgUrl)}" alt="Payment QR Code" class="w-52 h-52 object-contain mx-auto" onerror="this.parentElement.innerHTML='<p class=\\'text-xs text-rose-600 p-4\\'>โหลดรูป QR ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์แชร์ไฟล์บน Google Drive</p>'">
+                    </div>
+                    <p class="text-sm font-bold text-emerald-700">ยอดโอนสุทธิ ${formatMoney(totalAmt)}</p>`;
+            } else {
+                content.innerHTML = `
+                    <div class="py-3 px-2 space-y-1.5">
+                        <p class="text-xs font-semibold text-amber-800">ยังไม่ได้ตั้งค่าลิงก์รูป QR Code รับโอนเงิน</p>
+                        <p class="text-[11px] text-slate-500">กรุณาไปที่ <strong>แอดมิน &gt; 4. เชื่อมต่อ Google Sheets</strong> เพื่อวางลิงก์รูป QR จาก Google Drive</p>
+                    </div>`;
+            }
         }
 
         async function submitSaleToCloud() {
@@ -1930,20 +2310,21 @@ function handleDeleteCategory(payload) {
             }
             const btn = document.getElementById("btnConfirmSale");
             btn.disabled = true;
-            btn.textContent = "กำลังบันทึก...";
+            btn.textContent = "กำลังบันทึกและสร้างบิล PDF...";
 
             const now = new Date();
             const pad = n => String(n).padStart(2, "0");
             const billId = `GWM-${String(now.getFullYear()).slice(-2)}${pad(now.getMonth()+1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-            const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
-            const totalAmount = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
+            const cartCopy = state.cart.map(i => ({ ...i }));
+            const totalQty = cartCopy.reduce((s, i) => s + i.qty, 0);
+            const totalAmount = cartCopy.reduce((s, i) => s + (i.price * i.qty), 0);
             const note = document.getElementById("checkoutNoteInput").value.trim();
 
             try {
-                await postToCloud({
+                const res = await postToCloud({
                     action: "recordSale",
                     billId,
-                    items: state.cart,
+                    items: cartCopy,
                     totalQty,
                     totalAmount,
                     paymentMethod: state.selectedPaymentMethod,
@@ -1951,7 +2332,17 @@ function handleDeleteCategory(payload) {
                 });
 
                 closeCheckoutModal();
-                showReceiptModal(billId, state.cart, totalAmount, state.selectedPaymentMethod);
+                const saleObj = {
+                    timestamp: now.toISOString(),
+                    billId,
+                    items: cartCopy,
+                    totalQty,
+                    totalAmount,
+                    paymentMethod: state.selectedPaymentMethod,
+                    pdfUrl: res.pdfUrl || "",
+                    pdfError: res.pdfError || ""
+                };
+                showReceiptModal(saleObj);
                 state.cart = [];
                 renderCart();
                 renderPosProducts();
@@ -1964,20 +2355,45 @@ function handleDeleteCategory(payload) {
             }
         }
 
-        function showReceiptModal(billId, items, totalAmount, paymentMethod) {
-            document.getElementById("receiptBillNo").textContent = `เลขที่บิล: ${billId}`;
+        function showReceiptModal(saleObj) {
+            state.currentReceiptSale = saleObj;
+            document.getElementById("receiptBillNo").textContent = `เลขที่บิล: ${saleObj.billId}`;
+            const pdfBtn = document.getElementById("btnReceiptOpenPdf");
+            pdfBtn.disabled = !saleObj.pdfUrl;
+            pdfBtn.classList.toggle("opacity-50", !saleObj.pdfUrl);
+
+            const qrBlock = saleObj.pdfUrl
+                ? `<div class="mt-3 p-3 rounded-xl bg-rose-50/60 border border-rose-200 text-center space-y-1.5">
+                       <p class="text-xs font-semibold text-rose-800">สแกน QR Code เพื่อดาวน์โหลดบิลเงินสด (PDF)</p>
+                       <img src="${getQrImageUrl(saleObj.pdfUrl, 200)}" alt="Receipt QR" class="w-40 h-40 mx-auto rounded-lg bg-white p-1.5 border border-rose-200 shadow-xs">
+                       <p class="text-[10px] text-slate-500">บันทึกไฟล์ลง Google Drive แยกตามวันที่เรียบร้อยแล้ว</p>
+                   </div>`
+                : formatPdfPermissionErrorHtml(saleObj.pdfError);
+
             document.getElementById("receiptBody").innerHTML = `
                 <div class="space-y-1.5 border-b border-slate-100 pb-3">
-                    ${items.map(i => `<div class="flex justify-between text-xs"><span>${escapeHtml(i.nameEN)} x${i.qty}</span><span class="font-medium">${formatMoney(i.price * i.qty)}</span></div>`).join("")}
+                    ${saleObj.items.map(i => `<div class="flex justify-between text-xs"><span>${escapeHtml(i.nameEN)} x${i.qty}</span><span class="font-medium">${formatMoney(i.price * i.qty)}</span></div>`).join("")}
                 </div>
                 <div class="flex justify-between text-xs text-slate-600 pt-1">
-                    <span>ช่องทางชำระเงิน</span><span class="font-semibold text-slate-900">${escapeHtml(paymentMethod)}</span>
+                    <span>ช่องทางชำระเงิน</span><span class="font-semibold text-slate-900">${escapeHtml(saleObj.paymentMethod)}</span>
                 </div>
                 <div class="flex justify-between items-center pt-1">
                     <span class="font-semibold text-slate-800">ยอดรวมสุทธิ</span>
-                    <span class="font-bold text-xl text-emerald-700">${formatMoney(totalAmount)}</span>
-                </div>`;
+                    <span class="font-bold text-xl text-emerald-700">${formatMoney(saleObj.totalAmount)}</span>
+                </div>
+                ${qrBlock}`;
             document.getElementById("receiptModal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function openCurrentReceiptPdf() {
+            if (state.currentReceiptSale && state.currentReceiptSale.pdfUrl) {
+                window.open(state.currentReceiptSale.pdfUrl, "_blank");
+            }
+        }
+
+        function openCurrentReceiptPreview() {
+            if (state.currentReceiptSale) openReceiptPreviewModal(state.currentReceiptSale);
         }
 
         function closeReceiptModal() { document.getElementById("receiptModal").classList.add("hidden"); }
@@ -2422,7 +2838,7 @@ function handleDeleteCategory(payload) {
         }
 
         // =========================================================================
-        // 9. ADMIN TAB 3: REPORTS, VOID SALE & EXPORT EXCEL
+        // 9. ADMIN TAB 3: REPORTS, RECEIPT PDF/QR, VOID SALE & EXPORT EXCEL
         // =========================================================================
         function switchReportSubTab(sub) {
             state.activeReportSubTab = sub;
@@ -2487,10 +2903,12 @@ function handleDeleteCategory(payload) {
                                 : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">สำเร็จ</span>`
                             }
                         </td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="handleHistoryPdfAction('${escapeHtml(s.billId)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">PDF</button>
+                            <button onclick="openBillQrModal('${escapeHtml(s.billId)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-medium transition">QR</button>
                             ${isVoid
-                                ? `<span class="text-[11px] text-slate-400">${escapeHtml(s.voidReason || "คืนสต็อกแล้ว")}</span>`
-                                : `<button onclick="openCancelSaleModal('${escapeHtml(s.billId)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-medium transition">ยกเลิกบิล</button>`
+                                ? `<span class="text-[11px] text-slate-400 ml-1">${escapeHtml(s.voidReason || "คืนสต็อกแล้ว")}</span>`
+                                : `<button onclick="openCancelSaleModal('${escapeHtml(s.billId)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-medium transition">ยกเลิกบิล</button>`
                             }
                         </td>
                     </tr>`;
@@ -2513,6 +2931,123 @@ function handleDeleteCategory(payload) {
             }
         }
 
+        async function handleHistoryPdfAction(billId) {
+            const sale = state.sales.find(s => s.billId === billId);
+            if (!sale) return;
+            if (sale.pdfUrl) {
+                window.open(sale.pdfUrl, "_blank");
+                return;
+            }
+            showToast("กำลังสร้างไฟล์ PDF บน Google Drive...", "info");
+            try {
+                const res = await postToCloud({ action: "generateReceiptPdf", billId });
+                if (res.pdfUrl) {
+                    showToast("สร้างบิล PDF เรียบร้อยแล้ว!", "success");
+                    window.open(res.pdfUrl, "_blank");
+                } else {
+                    openReceiptPreviewModal(sale);
+                }
+            } catch (err) {
+                showToast("สร้าง PDF บน Drive ไม่สำเร็จ เปิดตัวอย่างบิลแทน", "warning");
+                openReceiptPreviewModal(sale);
+            }
+        }
+
+        function openBillQrModal(billId) {
+            const sale = state.sales.find(s => s.billId === billId);
+            if (!sale) return;
+            state.billQrSale = sale;
+            document.getElementById("billQrModalNo").textContent = `เลขที่บิล: ${sale.billId}`;
+            const pdfBtn = document.getElementById("billQrOpenPdfBtn");
+            pdfBtn.disabled = !sale.pdfUrl;
+            pdfBtn.classList.toggle("opacity-50", !sale.pdfUrl);
+
+            const body = document.getElementById("billQrModalBody");
+            if (sale.pdfUrl) {
+                body.innerHTML = `
+                    <img src="${getQrImageUrl(sale.pdfUrl, 220)}" alt="Bill QR" class="w-48 h-48 mx-auto rounded-xl border border-rose-200 p-2 bg-white shadow-xs">
+                    <div>
+                        <p class="text-xs text-slate-500">ยอดรวมสุทธิ</p>
+                        <p class="text-xl font-bold text-slate-900">${formatMoney(sale.totalAmount)}</p>
+                    </div>
+                    <p class="text-[11px] text-slate-500">ให้ลูกค้าสแกน QR Code เพื่อดาวน์โหลดบิล PDF</p>`;
+            } else {
+                body.innerHTML = `
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs space-y-2">
+                        <p class="font-semibold">บิลนี้ยังไม่มีไฟล์ PDF บน Google Drive</p>
+                        <button onclick="generatePdfForQrModal('${escapeHtml(sale.billId)}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition">
+                            สร้าง PDF และ QR Code เดี๋ยวนี้
+                        </button>
+                    </div>`;
+            }
+            document.getElementById("billQrModal").classList.remove("hidden");
+        }
+
+        async function generatePdfForQrModal(billId) {
+            showToast("กำลังสร้าง PDF บน Google Drive...", "info");
+            try {
+                const res = await postToCloud({ action: "generateReceiptPdf", billId });
+                if (res.pdfUrl) {
+                    showToast("สร้าง PDF สำเร็จ!", "success");
+                    openBillQrModal(billId);
+                }
+            } catch (err) {
+                showToast("สร้าง PDF ไม่สำเร็จ: " + err.message, "error");
+            }
+        }
+
+        function openBillQrModalPdf() {
+            if (state.billQrSale && state.billQrSale.pdfUrl) window.open(state.billQrSale.pdfUrl, "_blank");
+        }
+        function openBillQrModalPreview() {
+            if (state.billQrSale) {
+                closeBillQrModal();
+                openReceiptPreviewModal(state.billQrSale);
+            }
+        }
+        function closeBillQrModal() { document.getElementById("billQrModal").classList.add("hidden"); }
+
+        function openReceiptPreviewModal(sale) {
+            state.previewSale = sale;
+            document.getElementById("rpmBillNo").textContent = `เลขที่บิล: ${sale.billId}`;
+            document.getElementById("rpmGenDriveBtn").classList.toggle("hidden", Boolean(sale.pdfUrl));
+            const iframe = document.getElementById("receiptPreviewFrame");
+            iframe.srcdoc = buildReceiptHtmlClient(sale);
+            document.getElementById("receiptPreviewModal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        async function generatePdfFromPreview() {
+            if (!state.previewSale) return;
+            const btn = document.getElementById("rpmGenDriveBtn");
+            btn.disabled = true;
+            btn.textContent = "กำลังสร้าง...";
+            try {
+                const res = await postToCloud({ action: "generateReceiptPdf", billId: state.previewSale.billId });
+                if (res.pdfUrl) {
+                    state.previewSale.pdfUrl = res.pdfUrl;
+                    document.getElementById("receiptPreviewFrame").srcdoc = buildReceiptHtmlClient(state.previewSale);
+                    btn.classList.add("hidden");
+                    showToast("สร้างและบันทึก PDF ลง Google Drive แล้ว!", "success");
+                }
+            } catch (err) {
+                showToast("สร้าง PDF ไม่สำเร็จ: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "สร้าง PDF บน Drive";
+            }
+        }
+
+        function printReceiptPreview() {
+            const iframe = document.getElementById("receiptPreviewFrame");
+            if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+            }
+        }
+
+        function closeReceiptPreviewModal() { document.getElementById("receiptPreviewModal").classList.add("hidden"); }
+
         function openCancelSaleModal(billId) {
             const sale = state.sales.find(s => s.billId === billId);
             if (!sale || sale.status === "VOID") return;
@@ -2534,9 +3069,7 @@ function handleDeleteCategory(payload) {
             document.getElementById("cancelSaleModal").classList.add("hidden");
         }
 
-        function setCancelReason(text) {
-            document.getElementById("csReasonInput").value = text;
-        }
+        function setCancelReason(text) { document.getElementById("csReasonInput").value = text; }
 
         async function submitCancelSaleToCloud() {
             if (!state.voidingBillId) return;
@@ -2562,30 +3095,230 @@ function handleDeleteCategory(payload) {
 
         function exportWorkbookExcel() {
             const wb = XLSX.utils.book_new();
-            const wsProd = XLSX.utils.json_to_sheet(state.products.map(p => ({
-                PartCode: p.partCode, NameEN: p.nameEN, NameTH: p.nameTH,
-                Category: p.category, Price: p.price, Stock: p.stock
-            })));
-            const wsSales = XLSX.utils.json_to_sheet(state.sales.map(s => ({
-                Timestamp: formatThaiDateTime(s.timestamp), BillId: s.billId,
-                Items: s.itemsSummary, TotalQty: s.totalQty, TotalAmount: s.totalAmount,
-                PaymentMethod: s.paymentMethod, Status: s.status, VoidReason: s.voidReason || ""
-            })));
-            const wsInb = XLSX.utils.json_to_sheet(state.inbound.map(i => ({
-                Timestamp: formatThaiDateTime(i.timestamp), DocRef: i.docRef,
-                PartCode: i.partCode, NameEN: i.nameEN, Qty: i.qty
-            })));
 
-            XLSX.utils.book_append_sheet(wb, wsProd, "Products");
+            // 1. Sales Sheet (แยกรายการสินค้าออกมาทีละบรรทัด: 1 แถว = 1 รายการสินค้า)
+            const salesRows = [];
+            state.sales.forEach(s => {
+                const isVoid = s.status === "VOID";
+                const dateStr = formatThaiDateTime(s.timestamp);
+                const statusStr = isVoid ? "ยกเลิกแล้ว (VOID)" : "สำเร็จ";
+                const remarkStr = isVoid ? (s.voidReason || "คืนสต็อกแล้ว") : (s.note || "");
+                const items = Array.isArray(s.items) ? s.items : [];
+
+                if (items.length > 0) {
+                    items.forEach(i => {
+                        const qty = Number(i.qty) || 0;
+                        const price = Number(i.price) || 0;
+                        salesRows.push({
+                            "วัน-เวลา": dateStr,
+                            "เลขที่บิล": s.billId,
+                            "Part Code": i.partCode || "",
+                            "รายการสินค้า": i.nameEN || i.partCode || "-",
+                            "จำนวน": qty,
+                            "ราคาต่อชิ้น": price,
+                            "ยอดรวมรายการ": price * qty,
+                            "ช่องทางชำระเงิน": s.paymentMethod || "-",
+                            "สถานะ": statusStr,
+                            "หมายเหตุ / เหตุผลยกเลิก": remarkStr,
+                            "ลิงก์ PDF": s.pdfUrl || ""
+                        });
+                    });
+                } else {
+                    // Fallback กรณีบิลเก่าไม่มี array items
+                    salesRows.push({
+                        "วัน-เวลา": dateStr,
+                        "เลขที่บิล": s.billId,
+                        "Part Code": "",
+                        "รายการสินค้า": s.itemsSummary || "-",
+                        "จำนวน": Number(s.totalQty) || 0,
+                        "ราคาต่อชิ้น": 0,
+                        "ยอดรวมรายการ": Number(s.totalAmount) || 0,
+                        "ช่องทางชำระเงิน": s.paymentMethod || "-",
+                        "สถานะ": statusStr,
+                        "หมายเหตุ / เหตุผลยกเลิก": remarkStr,
+                        "ลิงก์ PDF": s.pdfUrl || ""
+                    });
+                }
+            });
+            const wsSales = XLSX.utils.json_to_sheet(salesRows);
+            wsSales["!cols"] = [
+                { wch: 18 }, { wch: 22 }, { wch: 18 }, { wch: 34 },
+                { wch: 10 }, { wch: 12 }, { wch: 15 }, { wch: 22 },
+                { wch: 18 }, { wch: 24 }, { wch: 44 }
+            ];
+
+            // 2. Sales_Summary Sheet (สรุป 1 แถวต่อ 1 บิล ใช้ ", " คั่นรายการไม่ให้ข้อความติดกัน)
+            const summaryRows = state.sales.map(s => {
+                const isVoid = s.status === "VOID";
+                const itemsComma = (Array.isArray(s.items) && s.items.length)
+                    ? s.items.map(i => `${i.nameEN || i.partCode} x${i.qty}`).join(", ")
+                    : (s.itemsSummary || "-");
+                return {
+                    "วัน-เวลา": formatThaiDateTime(s.timestamp),
+                    "เลขที่บิล": s.billId,
+                    "รายการสินค้า": itemsComma,
+                    "จำนวนชิ้นรวม": Number(s.totalQty) || 0,
+                    "ยอดรวม": Number(s.totalAmount) || 0,
+                    "ช่องทางชำระเงิน": s.paymentMethod || "-",
+                    "สถานะ": isVoid ? "ยกเลิกแล้ว (VOID)" : "สำเร็จ",
+                    "หมายเหตุ / เหตุผลยกเลิก": isVoid ? (s.voidReason || "คืนสต็อกแล้ว") : (s.note || ""),
+                    "ลิงก์ PDF": s.pdfUrl || ""
+                };
+            });
+            const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+            wsSummary["!cols"] = [
+                { wch: 18 }, { wch: 22 }, { wch: 42 }, { wch: 14 },
+                { wch: 14 }, { wch: 22 }, { wch: 18 }, { wch: 24 }, { wch: 44 }
+            ];
+
+            // 3. Products Sheet
+            const wsProd = XLSX.utils.json_to_sheet(state.products.map(p => ({
+                PartCode: p.partCode,
+                NameEN: p.nameEN,
+                NameTH: p.nameTH,
+                Category: p.category,
+                Price: Number(p.price) || 0,
+                Stock: Number(p.stock) || 0
+            })));
+            wsProd["!cols"] = [
+                { wch: 18 }, { wch: 32 }, { wch: 26 },
+                { wch: 18 }, { wch: 12 }, { wch: 10 }
+            ];
+
+            // 4. Inbound Sheet
+            const wsInb = XLSX.utils.json_to_sheet(state.inbound.map(i => ({
+                Timestamp: formatThaiDateTime(i.timestamp),
+                DocRef: i.docRef,
+                PartCode: i.partCode,
+                NameEN: i.nameEN,
+                Qty: Number(i.qty) || 0
+            })));
+            wsInb["!cols"] = [
+                { wch: 18 }, { wch: 24 }, { wch: 18 },
+                { wch: 34 }, { wch: 10 }
+            ];
+
             XLSX.utils.book_append_sheet(wb, wsSales, "Sales");
+            XLSX.utils.book_append_sheet(wb, wsSummary, "Sales_Summary");
+            XLSX.utils.book_append_sheet(wb, wsProd, "Products");
             XLSX.utils.book_append_sheet(wb, wsInb, "Inbound");
             XLSX.writeFile(wb, `GWM_POS_MotorExpo_${new Date().toISOString().slice(0,10)}.xlsx`);
             showToast("ส่งออกไฟล์ Excel สำเร็จ!", "success");
         }
 
         // =========================================================================
-        // 10. ADMIN TAB 4: SETUP & COPY CODE.GS
+        // 10. ADMIN TAB 4: SETUP, PAYMENT QR & RECEIPT LOGO SETTINGS, COPY CODE.GS
         // =========================================================================
+        function syncPaymentQrAdminUi() {
+            const input = document.getElementById("paymentQrUrlInput");
+            if (input) input.value = state.paymentQrUrl || "";
+            updatePaymentQrAdminPreview(state.paymentQrUrl || "");
+        }
+
+        function updatePaymentQrAdminPreview(url) {
+            const img = document.getElementById("paymentQrAdminPreview");
+            const ph = document.getElementById("paymentQrAdminPlaceholder");
+            const converted = convertDriveUrl(url);
+            if (converted) {
+                img.src = converted;
+                img.classList.remove("hidden");
+                ph.classList.add("hidden");
+            } else {
+                img.src = "";
+                img.classList.add("hidden");
+                ph.classList.remove("hidden");
+            }
+        }
+
+        function handlePaymentQrInput() {
+            const input = document.getElementById("paymentQrUrlInput");
+            const converted = convertDriveUrl(input.value);
+            if (converted !== input.value.trim() && converted.includes("drive.google.com/thumbnail")) {
+                input.value = converted;
+            }
+            updatePaymentQrAdminPreview(converted);
+        }
+
+        async function savePaymentQrUrl() {
+            const url = convertDriveUrl(document.getElementById("paymentQrUrlInput").value);
+            state.paymentQrUrl = url;
+            localStorage.setItem(STORAGE_PREFIX + "payment_qr_url", url);
+            updatePaymentQrAdminPreview(url);
+
+            const btn = document.getElementById("btnSavePaymentQr");
+            btn.disabled = true;
+            btn.textContent = "กำลังบันทึก...";
+            try {
+                await postToCloud({ action: "saveSettings", settings: { paymentQrUrl: url } });
+                showToast("บันทึกลิงก์ QR รับโอนเงินขึ้น Google Sheets แล้ว", "success");
+            } catch (err) {
+                showToast("บันทึกในเครื่องแล้ว (ซิงก์คลาวด์ไม่สำเร็จ: " + err.message + ")", "warning");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "บันทึกลิงก์ QR รับโอนเงิน";
+            }
+        }
+
+        async function clearPaymentQrUrl() {
+            document.getElementById("paymentQrUrlInput").value = "";
+            await savePaymentQrUrl();
+        }
+
+        function syncReceiptLogoAdminUi() {
+            const input = document.getElementById("receiptLogoUrlInput");
+            if (input) input.value = state.receiptLogoUrl || "";
+            updateReceiptLogoAdminPreview(state.receiptLogoUrl || "");
+        }
+
+        function updateReceiptLogoAdminPreview(url) {
+            const img = document.getElementById("receiptLogoAdminPreview");
+            const ph = document.getElementById("receiptLogoAdminPlaceholder");
+            const converted = convertDriveUrl(url);
+            if (converted) {
+                img.src = converted;
+                img.classList.remove("hidden");
+                ph.classList.add("hidden");
+            } else {
+                img.src = "";
+                img.classList.add("hidden");
+                ph.classList.remove("hidden");
+            }
+        }
+
+        function handleReceiptLogoInput() {
+            const input = document.getElementById("receiptLogoUrlInput");
+            const converted = convertDriveUrl(input.value);
+            if (converted !== input.value.trim() && converted.includes("drive.google.com/thumbnail")) {
+                input.value = converted;
+            }
+            updateReceiptLogoAdminPreview(converted);
+        }
+
+        async function saveReceiptLogoUrl() {
+            const url = convertDriveUrl(document.getElementById("receiptLogoUrlInput").value);
+            state.receiptLogoUrl = url;
+            localStorage.setItem(STORAGE_PREFIX + "receipt_logo_url", url);
+            updateReceiptLogoAdminPreview(url);
+
+            const btn = document.getElementById("btnSaveReceiptLogo");
+            btn.disabled = true;
+            btn.textContent = "กำลังบันทึก...";
+            try {
+                await postToCloud({ action: "saveSettings", settings: { receiptLogoUrl: url } });
+                showToast("บันทึกลิงก์โลโก้บิลขึ้น Google Sheets แล้ว", "success");
+            } catch (err) {
+                showToast("บันทึกในเครื่องแล้ว (ซิงก์คลาวด์ไม่สำเร็จ: " + err.message + ")", "warning");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "บันทึกลิงก์โลโก้บิล";
+            }
+        }
+
+        async function clearReceiptLogoUrl() {
+            document.getElementById("receiptLogoUrlInput").value = "";
+            await saveReceiptLogoUrl();
+        }
+
         function saveAndTestGasUrl() {
             const url = document.getElementById("gasUrlInput").value.trim();
             if (!url) return;
@@ -2616,7 +3349,7 @@ function handleDeleteCategory(payload) {
             textarea.select();
             textarea.setSelectionRange(0, 999999);
             document.execCommand("copy");
-            showToast("คัดลอกโค้ด Code.gs v4.2 เรียบร้อยแล้ว!", "success");
+            showToast("คัดลอกโค้ด Code.gs v4.4 เรียบร้อยแล้ว!", "success");
         }
 
         // =========================================================================
@@ -2624,12 +3357,13 @@ function handleDeleteCategory(payload) {
         // =========================================================================
         window.addEventListener("DOMContentLoaded", () => {
             document.getElementById("gasUrlInput").value = state.gasUrl;
-            document.getElementById("gasCodeTextarea").value = GAS_CODE_V42;
+            document.getElementById("gasCodeTextarea").value = GAS_CODE_V44;
+            syncPaymentQrAdminUi();
+            syncReceiptLogoAdminUi();
             loadCacheFromLocal();
             renderAllViews();
             pullAllFromCloud(false);
 
-            // Auto-refresh เมื่อสลับกลับมาเปิดแท็บ
             document.addEventListener("visibilitychange", () => {
                 if (document.visibilityState === "visible") pullAllFromCloud(false);
             });
