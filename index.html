@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GWM Merchandise POS — Motor Expo (v4.6)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -12,6 +12,7 @@
     body { background: #f1f5f9; color: #0f172a; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-pb { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
     @media print {
       body * { visibility: hidden; }
       #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
@@ -47,7 +48,7 @@
   <div id="toast" class="fixed top-16 right-4 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white"></div>
 
   <!-- ==================== VIEW 1: POS ==================== -->
-  <main id="viewPos" class="max-w-[1440px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+  <main id="viewPos" class="max-w-[1440px] w-full mx-auto p-4 pb-56 lg:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
     <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3">
       <div class="flex flex-wrap gap-2">
         <input id="posSearch" type="text" oninput="renderPosGrid()" placeholder="ค้นหา Part Code, ชื่อสินค้า (EN/TH)..." class="flex-1 min-w-[200px] bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
@@ -57,30 +58,33 @@
       <div id="posGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3"></div>
     </section>
 
-    <aside class="lg:col-span-4 xl:col-span-3">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sticky top-20 flex flex-col max-h-[calc(100vh-6rem)]">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <h2 class="font-bold text-slate-900 text-sm">ตะกร้าสินค้า</h2>
-            <p id="cartCountLabel" class="text-xs text-slate-500">0 ชิ้น</p>
+    <!-- CART: FIXED BOTTOM BAR ON MOBILE / STICKY SIDEBAR ON DESKTOP -->
+    <aside class="fixed bottom-0 left-0 right-0 z-30 lg:static lg:z-auto lg:col-span-4 xl:col-span-3">
+      <div class="bg-white rounded-t-2xl lg:rounded-2xl border-t lg:border border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.12)] lg:shadow-none px-3.5 pt-2.5 safe-pb lg:p-4 lg:sticky lg:top-20 flex flex-col lg:max-h-[calc(100vh-6rem)]">
+        <div class="flex items-center justify-between pb-1.5 lg:pb-3 border-b border-slate-100">
+          <div class="flex items-baseline gap-2 lg:block">
+            <h2 class="font-bold text-slate-900 text-xs lg:text-sm">ตะกร้าสินค้า</h2>
+            <p id="cartCountLabel" class="text-[11px] lg:text-xs text-slate-500">0 ชิ้น</p>
           </div>
-          <button onclick="clearCart()" class="text-xs font-semibold text-rose-600 hover:underline">ล้างตะกร้า</button>
+          <button onclick="clearCart()" class="text-[11px] lg:text-xs font-semibold text-rose-600 hover:underline">ล้างตะกร้า</button>
         </div>
 
-        <div id="cartList" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[160px]">
-          <p class="text-xs text-slate-400 text-center py-10">ยังไม่มีสินค้าในตะกร้า</p>
+        <!-- 2 LINES SCROLLABLE ON MOBILE / FULL FLEX ON DESKTOP -->
+        <div id="cartList" class="max-h-[82px] lg:max-h-none lg:flex-1 overflow-y-auto py-1.5 lg:py-3 space-y-1.5 lg:space-y-2.5 lg:min-h-[160px]">
+          <p class="text-xs text-slate-400 text-center py-2 lg:py-10">ยังไม่มีสินค้าในตะกร้า</p>
         </div>
 
-        <div class="border-t border-slate-100 pt-3 space-y-2">
-          <div class="flex justify-between text-xs text-slate-600">
+        <!-- 1 LINE TOTAL + CHECKOUT ON MOBILE / STACKED ON DESKTOP -->
+        <div class="border-t border-slate-100 pt-2 lg:pt-3 flex items-center justify-between gap-3 lg:flex-col lg:items-stretch lg:gap-2">
+          <div class="hidden lg:flex justify-between text-xs text-slate-600">
             <span>จำนวนรวม</span>
             <span id="cartTotalQty" class="font-semibold text-slate-900">0 ชิ้น</span>
           </div>
-          <div class="flex justify-between items-baseline">
-            <span class="text-sm font-bold text-slate-900">ยอดรวมสุทธิ</span>
-            <span id="cartTotalAmt" class="text-xl font-extrabold text-slate-900">฿0</span>
+          <div class="flex items-baseline gap-2 lg:justify-between">
+            <span class="text-xs lg:text-sm font-bold text-slate-900">ยอดรวมสุทธิ</span>
+            <span id="cartTotalAmt" class="text-lg lg:text-xl font-extrabold text-slate-900">฿0</span>
           </div>
-          <button id="btnCheckout" onclick="openCheckoutModal()" disabled class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm disabled:opacity-40 hover:bg-slate-800 transition">ชำระเงิน</button>
+          <button id="btnCheckout" onclick="openCheckoutModal()" disabled class="px-6 py-2.5 lg:w-full lg:py-3 rounded-xl bg-slate-900 text-white font-bold text-xs lg:text-sm disabled:opacity-40 hover:bg-slate-800 transition whitespace-nowrap">ชำระเงิน</button>
         </div>
       </div>
     </aside>
@@ -605,6 +609,8 @@ function addToCart(partCode) {
     cart.push({ partCode: prod.partCode, nameEN: prod.nameEN, price: Number(prod.price) || 0, qty: 1 });
   }
   renderCart();
+  const listEl = document.getElementById("cartList");
+  listEl.scrollTop = listEl.scrollHeight;
 }
 
 function updateCartQty(partCode, delta) {
@@ -631,19 +637,19 @@ function renderCart() {
   document.getElementById("btnCheckout").disabled = cart.length === 0;
 
   if (!cart.length) {
-    list.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">ยังไม่มีสินค้าในตะกร้า</p>`;
+    list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2 lg:py-10">ยังไม่มีสินค้าในตะกร้า</p>`;
     return;
   }
 
   list.innerHTML = cart.map(i => `
-    <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl p-2.5">
-      <div class="min-w-0 flex-1">
+    <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 lg:p-2.5">
+      <div class="min-w-0 flex-1 flex items-center justify-between gap-2 lg:block">
         <p class="text-xs font-bold text-slate-900 truncate">${esc(i.nameEN)}</p>
-        <p class="text-[11px] text-slate-500">${fmtMoney(i.price)} x ${i.qty} = <strong class="text-slate-900">${fmtMoney(i.price * i.qty)}</strong></p>
+        <p class="text-[11px] text-slate-500 whitespace-nowrap"><span class="hidden lg:inline">${fmtMoney(i.price)} x ${i.qty} = </span><strong class="text-slate-900">${fmtMoney(i.price * i.qty)}</strong></p>
       </div>
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="updateCartQty('${esc(i.partCode)}', -1)" class="w-6 h-6 rounded-lg bg-white border text-xs font-bold">-</button>
-        <span class="text-xs font-bold w-5 text-center">${i.qty}</span>
+        <span class="text-xs font-bold w-4 text-center">${i.qty}</span>
         <button onclick="updateCartQty('${esc(i.partCode)}', 1)" class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-bold">+</button>
       </div>
     </div>
