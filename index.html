@@ -319,7 +319,7 @@
       <div class="border border-blue-200 bg-blue-50/70 rounded-xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-blue-900">ถ่ายรูป / แนบสลิปโอนเงินเก็บลง Google Drive</span>
-          <span id="slipStatusBadge" class="text-[11px] font-semibold text-slate-500">ยังไม่แนบ</span>
+          <span id="slipStatusBadge" class="text-[11px] font-semibold text-slate-500">พร้อมถ่ายรูป</span>
         </div>
 
         <input id="slipFileInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSlipSelected(event)" />
@@ -414,6 +414,7 @@ let currentSuccessSale = null;
 let pendingInboundRows = [];
 let pendingHistorySlipBillId = "";
 let isSyncing = false;
+let pendingSalePromises = {};
 
 // ==================== HELPERS ====================
 function showToast(msg, type = "ok") {
@@ -482,7 +483,7 @@ async function apiPost(payload) {
 
 async function loadAllData(showMsg = false, isAuto = false) {
   if (isSyncing) return;
-  if (isAuto && (document.hidden || hasOpenModal())) return;
+  if (isAuto && (document.hidden || hasOpenModal() || Object.keys(pendingSalePromises).length > 0)) return;
   isSyncing = true;
   try {
     if (!isAuto) setSyncStatus("● กำลังซิงก์...", true);
@@ -678,7 +679,7 @@ function renderCart() {
   `).join("");
 }
 
-// ==================== CHECKOUT & RECORD SALE ====================
+// ==================== CHECKOUT & PARALLEL RECORD SALE ====================
 function openCheckoutModal() {
   if (!cart.length) return;
   const totalAmt = cart.reduce((s, i) => s + i.qty * i.price, 0);
@@ -687,6 +688,9 @@ function openCheckoutModal() {
   ).join("");
   document.getElementById("checkoutTotal").textContent = fmtMoney(totalAmt);
   document.getElementById("checkoutNote").value = "";
+  const btn = document.getElementById("btnSubmitSale");
+  btn.disabled = false;
+  btn.textContent = "ยืนยันและออกบิล PDF";
   selectPayment("โอนเงิน / PromptPay");
   openModal("checkoutModal");
 }
@@ -714,49 +718,78 @@ function generateBillId() {
   return `GWM-${String(d.getFullYear()).slice(-2)}${pad(d.getMonth()+1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 }
 
-async function confirmSale() {
-  const btn = document.getElementById("btnSubmitSale");
-  btn.disabled = true;
-  btn.textContent = "กำลังบันทึกและสร้าง PDF...";
-  try {
-    const billId = generateBillId();
-    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-    const totalAmount = cart.reduce((s, i) => s + i.qty * i.price, 0);
-    const note = document.getElementById("checkoutNote").value.trim();
+function confirmSale() {
+  if (!cart.length) return;
+  const billId = generateBillId();
+  const itemsSnapshot = cart.map(i => ({ ...i }));
+  const totalQty = itemsSnapshot.reduce((s, i) => s + i.qty, 0);
+  const totalAmount = itemsSnapshot.reduce((s, i) => s + i.qty * i.price, 0);
+  const paymentMethod = selectedPayment;
+  const note = document.getElementById("checkoutNote").value.trim();
 
-    const data = await apiPost({
-      action: "recordSale",
-      billId,
-      items: cart,
-      totalQty,
-      totalAmount,
-      paymentMethod: selectedPayment,
-      note
-    });
+  // ตัดสต็อกบนหน้าจอทันที + เคลียร์ตะกร้า
+  itemsSnapshot.forEach(item => {
+    const p = products.find(x => x.partCode === item.partCode);
+    if (p) p.stock = Math.max(0, (Number(p.stock) || 0) - item.qty);
+  });
 
+  currentSuccessSale = {
+    timestamp: new Date().toISOString(),
+    billId,
+    items: itemsSnapshot,
+    totalQty,
+    totalAmount,
+    paymentMethod,
+    note,
+    pdfUrl: "",
+    slipUrl: ""
+  };
+
+  clearCart();
+  closeModal("checkoutModal");
+
+  // 1. เปิดหน้าถ่ายรูปสลิป + QR บิลทันที (0ms ไม่ต้องรอเซิร์ฟเวอร์)
+  openSuccessModal(currentSuccessSale);
+
+  // 2. ส่งบันทึกการขาย + สร้าง PDF แบบคู่ขนานในเบื้องหลัง
+  const salePromise = apiPost({
+    action: "recordSale",
+    billId,
+    items: itemsSnapshot,
+    totalQty,
+    totalAmount,
+    paymentMethod,
+    note
+  }).then(data => {
     products = data.products || products;
     sales = data.sales || sales;
-    currentSuccessSale = sales.find(s => s.billId === billId) || {
-      timestamp: new Date().toISOString(),
-      billId,
-      items: [...cart],
-      totalQty,
-      totalAmount,
-      paymentMethod: selectedPayment,
-      pdfUrl: data.pdfUrl || "",
-      slipUrl: ""
-    };
+    const saved = sales.find(s => s.billId === billId);
+    const pdfUrl = (data.pdfUrl || (saved && saved.pdfUrl) || "").trim();
 
-    clearCart();
-    closeModal("checkoutModal");
-    renderAll();
-    openSuccessModal(currentSuccessSale, data.pdfError);
-  } catch (err) {
+    if (currentSuccessSale && currentSuccessSale.billId === billId) {
+      currentSuccessSale.pdfUrl = pdfUrl;
+      if (saved && saved.timestamp) currentSuccessSale.timestamp = saved.timestamp;
+      if (pdfUrl) {
+        renderReceiptQrBox(pdfUrl);
+      } else {
+        document.getElementById("receiptQrBox").innerHTML = `<button onclick="generatePdfForBill('${esc(billId)}')" class="px-4 py-2 rounded-xl bg-[#C80000] text-white text-xs font-semibold">สร้าง PDF และแสดง QR Code</button>`;
+      }
+    }
+    renderPosGrid();
+    renderInventoryTable();
+    renderSalesHistory();
+    return data;
+  }).catch(err => {
     showToast("บันทึกการขายไม่สำเร็จ: " + err.message, "error");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "ยืนยันและออกบิล PDF";
-  }
+    if (currentSuccessSale && currentSuccessSale.billId === billId) {
+      document.getElementById("receiptQrBox").innerHTML = `<span class="text-xs font-semibold text-rose-600">บันทึกไม่สำเร็จ: ${esc(err.message)}</span>`;
+    }
+    throw err;
+  }).finally(() => {
+    delete pendingSalePromises[billId];
+  });
+
+  pendingSalePromises[billId] = salePromise;
 }
 
 function renderReceiptQrBox(pdfUrl) {
@@ -765,26 +798,43 @@ function renderReceiptQrBox(pdfUrl) {
     const qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=" + encodeURIComponent(pdfUrl);
     box.innerHTML = `<img src="${qrSrc}" alt="Receipt PDF QR" class="w-40 h-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm" />`;
   } else {
-    box.innerHTML = `<button onclick="openOrCreateCurrentPdf()" class="px-4 py-2 rounded-xl bg-[#C80000] text-white text-xs font-semibold">สร้าง PDF และแสดง QR Code</button>`;
+    box.innerHTML = `<span class="inline-flex items-center px-4 py-2.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-semibold"><svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-amber-800" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>กำลังสร้าง QR บิล PDF... (ถ่ายรูปสลิปได้เลย)</span>`;
   }
 }
 
-function openSuccessModal(sale, pdfError) {
+function openSuccessModal(sale) {
   document.getElementById("sucBillId").textContent = "เลขที่บิล: " + sale.billId;
   document.getElementById("sucSummary").innerHTML = `
     ${(sale.items || []).map(i => `<div class="flex justify-between"><span>${esc(i.nameEN)} x${i.qty}</span><strong>${fmtMoney(i.qty * i.price)}</strong></div>`).join("")}
     <div class="border-t pt-2 mt-2 flex justify-between"><span>ช่องทางชำระเงิน</span><strong>${esc(sale.paymentMethod)}</strong></div>
     <div class="flex justify-between text-sm font-extrabold text-emerald-700"><span>ยอดรวมสุทธิ</span><span>${fmtMoney(sale.totalAmount)}</span></div>
-    ${pdfError ? `<p class="text-[11px] text-rose-600 pt-1">หมายเหตุ PDF: ${esc(pdfError)}</p>` : ""}
   `;
   renderReceiptQrBox(sale.pdfUrl);
 
   document.getElementById("slipFileInput").value = "";
   document.getElementById("slipPreviewWrap").classList.add("hidden");
   document.getElementById("btnOpenSlipDrive").classList.add("hidden");
-  document.getElementById("slipStatusBadge").textContent = "ยังไม่แนบ";
-  document.getElementById("slipStatusBadge").className = "text-[11px] font-semibold text-slate-500";
+  document.getElementById("slipStatusBadge").textContent = "พร้อมถ่ายรูป";
+  document.getElementById("slipStatusBadge").className = "text-[11px] font-semibold text-blue-700";
   openModal("successModal");
+}
+
+async function generatePdfForBill(billId) {
+  showToast("กำลังสร้างไฟล์ PDF บน Google Drive...", "info");
+  try {
+    if (pendingSalePromises[billId]) await pendingSalePromises[billId];
+    const res = await apiPost({ action: "generateReceiptPdf", billId });
+    sales = res.sales || sales;
+    if (currentSuccessSale && currentSuccessSale.billId === billId) {
+      currentSuccessSale.pdfUrl = res.pdfUrl;
+      renderReceiptQrBox(res.pdfUrl);
+    }
+    renderSalesHistory();
+    if (res.pdfUrl) window.open(res.pdfUrl, "_blank");
+    showToast("สร้างไฟล์ PDF สำเร็จ!");
+  } catch (err) {
+    showToast("สร้าง PDF ไม่สำเร็จ: " + err.message, "error");
+  }
 }
 
 // ==================== IMAGE COMPRESSION & SLIP UPLOAD ====================
@@ -812,6 +862,7 @@ function compressImageToBase64(file, maxWidth = 1280, quality = 0.78) {
 async function handleSlipSelected(event) {
   const file = event.target.files && event.target.files[0];
   if (!file || !currentSuccessSale) return;
+  const billId = currentSuccessSale.billId;
   const badge = document.getElementById("slipStatusBadge");
   badge.textContent = "กำลังบีบอัดและอัปโหลด...";
   badge.className = "text-[11px] font-semibold text-amber-600";
@@ -821,21 +872,29 @@ async function handleSlipSelected(event) {
     document.getElementById("slipPreviewImg").src = dataUrl;
     document.getElementById("slipPreviewWrap").classList.remove("hidden");
 
+    // ถ้าบิลยังบันทึกอยู่เบื้องหลัง ให้รอจนเขียนแถวลง Sheet เสร็จก่อนแล้วอัปโหลดสลิปต่อทันที
+    if (pendingSalePromises[billId]) {
+      badge.textContent = "กำลังผูกสลิปกับบิล...";
+      await pendingSalePromises[billId];
+    }
+
     const res = await apiPost({
       action: "uploadSlip",
-      billId: currentSuccessSale.billId,
+      billId,
       base64: dataUrl,
       mimeType: "image/jpeg",
-      fileName: `Slip_${currentSuccessSale.billId}.jpg`
+      fileName: `Slip_${billId}.jpg`
     });
 
     sales = res.sales || sales;
-    currentSuccessSale.slipUrl = res.slipUrl;
-    badge.textContent = "✓ บันทึกขึ้น Drive แล้ว";
-    badge.className = "text-[11px] font-bold text-emerald-600";
-    const linkBtn = document.getElementById("btnOpenSlipDrive");
-    linkBtn.href = res.slipUrl;
-    linkBtn.classList.remove("hidden");
+    if (currentSuccessSale && currentSuccessSale.billId === billId) {
+      currentSuccessSale.slipUrl = res.slipUrl;
+      badge.textContent = "✓ บันทึกขึ้น Drive แล้ว";
+      badge.className = "text-[11px] font-bold text-emerald-600";
+      const linkBtn = document.getElementById("btnOpenSlipDrive");
+      linkBtn.href = res.slipUrl;
+      linkBtn.classList.remove("hidden");
+    }
     renderSalesHistory();
     showToast("อัปโหลดรูปสลิปขึ้น Google Drive สำเร็จ!");
   } catch (err) {
@@ -876,25 +935,13 @@ async function handleHistorySlipSelected(event) {
 // ==================== PDF & RECEIPT PREVIEW ====================
 async function openOrCreateCurrentPdf() {
   if (!currentSuccessSale) return;
-  if (currentSuccessSale.pdfUrl) return window.open(currentSuccessSale.pdfUrl, "_blank");
-  await generatePdfForBill(currentSuccessSale.billId);
-}
-
-async function generatePdfForBill(billId) {
-  showToast("กำลังสร้างไฟล์ PDF บน Google Drive...", "info");
-  try {
-    const res = await apiPost({ action: "generateReceiptPdf", billId });
-    sales = res.sales || sales;
-    if (currentSuccessSale && currentSuccessSale.billId === billId) {
-      currentSuccessSale.pdfUrl = res.pdfUrl;
-      renderReceiptQrBox(res.pdfUrl);
-    }
-    renderSalesHistory();
-    if (res.pdfUrl) window.open(res.pdfUrl, "_blank");
-    showToast("สร้างไฟล์ PDF สำเร็จ!");
-  } catch (err) {
-    showToast("สร้าง PDF ไม่สำเร็จ: " + err.message, "error");
+  const billId = currentSuccessSale.billId;
+  if (pendingSalePromises[billId]) {
+    showToast("กำลังสร้างไฟล์ PDF รอสักครู่...", "info");
+    try { await pendingSalePromises[billId]; } catch (e) { return; }
   }
+  if (currentSuccessSale.pdfUrl) return window.open(currentSuccessSale.pdfUrl, "_blank");
+  await generatePdfForBill(billId);
 }
 
 function openReceiptPreview(sale) {
